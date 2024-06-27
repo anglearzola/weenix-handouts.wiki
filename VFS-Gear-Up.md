@@ -5,25 +5,15 @@
 - It partially defines operations like `open()`, `close()`, `read()`, `write()`, `mkdir()`, `mknod()`, etc., which call upon the underlying functions such as `do_open()`, and `do_read()`
 `Image goes here`
 ## Data Structures
----
 ### Vnodes (vnode_t)
 ### Files (file_t)
 ### File System (fs_t)
 ## Macros and Flags
----
 ## To-Dos and To-Donts
----
 ## Namev
----
 ## Syscalls
----
 ## Files you'll be using during the project
----
 ## Testing
----
 ## Debugging
----
 ## FAQs
----
 ## Getting Started
----
