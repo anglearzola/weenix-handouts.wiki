@@ -63,10 +63,84 @@
 	- To combine multiple mode flags, use `|`(`FMODE_READ | FMODE_WRITE` if the file is read and write accessible)
 	- If a file is accessible to reading and writing and the `O_APPEND` oflag is set, then you should use `FMODE_MAX_VALUE`
 ## To-Dos and To-Donts
+### What is completed for you?
+- Filesystem setup (mounting)
+- Fliesystem (ramfs)
+### What do you have to complete?
+- Name operations (vnode lookup)
+	- `namev_lookup()`, `namev_dir()`, `namev_open()`
+- System calls (`do_open()`, `do_close()`, etc.) in `vfs_syscall.c` and `open.c`
+- `chardev_file_[read,write]` in `vnode_specials.c`
+- Modify procs for cleanup and setup (`proc_create()`, `proc_destroy()`, `proc_cleanup()`) in `proc.c`
 ## Namev
+### `namev_lookup()`
+- Given a vnode for a directory and a filename in that directory, return the vnode for that particular file if it exists
+- Mostly delegates to filesystem-specific directory lookup routine (`vn_ops->lookup`)
+- Don't forget to check for errors and special cases!
+### `namev_dir()`
+- Given a full path, return the base part as a string and the vnode for the directory part
+- `/usr/bin/ls`: `usr/bin` = directory, `ls` = base
+- Use `basename` on department filesystem or your VM to get a feel for this (`basename /bin/bash`)
+- Use `dirname` to extract the directory
+- Parse the path into parts using `namev_tokenize()` and for each part of the path call `namev_lookup()` down the tree until you get to the end
+	- Test `namev_tokenize()` in an online C editor. It's very helpful
+#### `namev_dir()` example
+- Path = “/usr/bin/ls”
+	- First `namev_lookup()` “usr” in the root directory (because it starts with a forward slash). Then, lookup "bin" in the vnode given by `namev_lookup()`. Return that vnode and return "ls" for the name
+- Manage refcounts correctly!
+- Make sure you can handle cases like these (use the department filesystem or VM to see what should happen when you use a path like below with various commands and system calls!):
+	- ////course/////////////cs169//////
+	- `namev_tokenize()` will be *very* helpful for this
+### `namev_open()`
+- Given a pathname and the flags from open(2), returns the vnode for the full path (creating it, if `O_CREAT` is specified and the file doesn't exist)
+	- Uses `namev_dir()`, `namev_lookup()`, and if `O_CREAT` is specified, the `mknod` vnode operation
 ## Syscalls
+- Reference the man pages for the syscalls!
+- Use the functions that you wrote in `namev.c`
+- Helpful files for these syscalls: `file.h`, `fcntl.h`, `stat.h`, and `vnode.h`
+#### `do_mkdir()` example
+- If we want to do `do_mkdir("/dev")`
+	- We want to create a directory called `dev` in the root directory
+	- We call `namev_dir()` to get the root directory vnode and the basename "dev"
+	- We do some error checking
+	- We use the parent directory's vnode `mkdir` operation
+		- `ramfs_mkdir()` will create the directory inside the root directory
+	- Now, the root directory has a `dev` directory!
 ## Files you'll be using during the project
+
 ## Testing
+- Write your own test code
+- Use the tests in `vfstest.c` (make sure you're using the file within the `kernel` folder as there is a `vfstest.c` that looks very similar in the `usr` folder)
+	- kshell command: `vfstest`
+	- Make sure the relevant debug printouts are on so you can see `vfstest()`'s full output
+	- You can comment out tests to make sure that individual tests/sections pass (and don't prevent Weenix from halting cleanly)
+		- If you're encountering refcount issues it would be very helpful to comment out each function in the test suite and uncomment them out slowly to see where the refcount issue occurs
 ## Debugging
+- Use `dbg()` macro to log information
+	- `dbg(DBG_VFS, "Something bad happened %d\n", val)`
+	- First arg is a debug mode - there are lots of different debug modes
+	- Use this for reference-count debugging!
+- Enable/disable debug printouts by setting `INIT_DBG_MODES` variable in `kernel/util/debug.c`
+	- When your Weenix runs, you'll see things outputted like test results and other helpful information based on the flags you've enabled
+	- Use `test`, `vfs`, `fref`, and `vnref`
+	- You can find a list of possible flags in `debug.h`
+- An image of what the debug printouts look like can be found on slide 18 of the help slides
 ## FAQs
+- How can I tell whether a specified path is referring to a directory or a file? 
+	- Paths ending in a trailing slash implies a directory
+	- “a/b/”
+	- “a/b”
+- For propagating errors, generally return errors returned from lower level functions. Read the man pages + stencil comments for what to return in what scenario! 
+	- Note that you will be returning a **negative error code**
+- What should the output be if I pass all tests? How do I debug reference count issues? 
+	- First make sure Weenix can halt cleanly without running `vfstest`
+	- Systematically comment out the test functions in `vfstest_main`, run `vfstest`, and see if Weenix can halt
+	- Try setting a conditional breakpoint on `vref` for the vnode of interest. Keep track of the vnode ref counts yourself and break if it reaches a number it is not supposed to be
 ## Getting Started
+- Double check that VFS = 1 is set in `Config.mk`
+- Read. Read through all of the documentation we give you. It will save you *a lot* of time if you spend some time reading through things and understanding how VFS works. You won't get a 100% understanding on your first read, but it's good to have some baseline understanding of what you're implementing
+- Start with `namev_lookup()`, `namev_dir()` and `namev_open()`
+- Move onto the system calls. They will utilize your namev functions
+	- Refer to man pages for syscalls as they tell you what particular error is used. Errors are also documented in the comments
+	- Remember to **return negative error codes**
+- S5FS will rely heavily on this project, so make sure you make it very robust
