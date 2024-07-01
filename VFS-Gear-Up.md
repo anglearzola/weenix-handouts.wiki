@@ -5,7 +5,7 @@
 		- In `ramfs.c`, look at the `ramfs_dir_vops` and `ramfs_file_vops`. You're not required to know how these work, but it would be helpful to look through `ramfs.c` because you will be writing similar functionality for S5FS and the ramfs functions are called when you use a vnode's operation ("vnops")
 - It partially defines operations like `open()`, `close()`, `read()`, `write()`, `mkdir()`, `mknod()`, etc., which call upon the underlying functions such as `do_open()`, and `do_read()`
 	- You will be writing these syscalls in VM, which in the process ultimately calls upon the `do` methods that you write in VFS
-`Image goes here`
+- For a visual of where VFS fits into Weenix take a look at slide 3 of the help slides
 ## Data Structures
 ### Vnodes (vnode_t)
 ### Files (file_t)
