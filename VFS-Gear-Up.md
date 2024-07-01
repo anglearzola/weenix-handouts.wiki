@@ -36,6 +36,7 @@
 - Be sure to look at ramfs routines that affect refcounts such as `ramfs_lookup()` -- you want to `vput()` the vnode if you're no longer using it after `ramfs_lookup()` is called
 - You will *not* have to call `vget()` directly to retrieve vnodes during VFS. However, you may end up calling `fget()` directly to retrieve files. The alternative is accessing the process's file descriptor table directly for the file, with the difference being that `fget()` refs the file whereas accessing the file through the file descriptor table directly doesn't
 	- Refcounts for vnodes and files are different. A `file_t`'s reference count indicates how many times a `file_t` has been referenced—in other words, the number of file descriptor entries that refer to it. The reference count of its corresponding vnode will increase when the file is created and it will decrease when the file's reference count drops to zero
+## Constants, Macros and Flags
 ### Helpful Macros and Constants
 - There are constants that you should use during VFS. These constants are defined in `config.h`
 	- `NFILES` - maximum number of open files
