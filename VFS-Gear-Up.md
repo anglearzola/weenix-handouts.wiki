@@ -30,7 +30,7 @@
 - We only want vnodes to be around when the file is open or in-use to be efficient with memory
 	- Vnodes are reconstructed by the filesystem by reading the corresponding data off the disk (filesystem op `read_vnode()`)
 	- To minimize space usage, we can keep a reference count and free the vnode when the ref count drops to zero
-	- To manage refcounts for vnodes we use `vref()` (increment refcount) and `vput()` (decrement refcount)
+	- To manage refcounts for vnodes we use `vref()` (increment refcount) and `vput()` (decrement refcount). If a vnode is locked you can use `vput_locked()`
 	- Weenix panics on shutdown if the refcount is nonzero
 - Be sure to properly manage refcounts in the functions you write. Think about the net gain/loss in refcounts for different functions. It will depend on whether you're *actively* using the vnode after the function's end. This can refer to you using the vnode outside of the function that you initialized it in
 - Be sure to look at ramfs routines that affect refcounts such as `ramfs_lookup()` -- you want to `vput()` the vnode if you're no longer using it after `ramfs_lookup()` is called
