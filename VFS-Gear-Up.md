@@ -36,7 +36,31 @@
 - Be sure to look at ramfs routines that affect refcounts such as `ramfs_lookup()` -- you want to `vput()` the vnode if you're no longer using it after `ramfs_lookup()` is called
 - You will *not* have to call `vget()` directly to retrieve vnodes during VFS. However, you may end up calling `fget()` directly to retrieve files. The alternative is accessing the process's file descriptor table directly for the file, with the difference being that `fget()` refs the file whereas accessing the file through the file descriptor table directly doesn't
 	- Refcounts for vnodes and files are different. A `file_t`'s reference count indicates how many times a `file_t` has been referenced—in other words, the number of file descriptor entries that refer to it. The reference count of its corresponding vnode will increase when the file is created and it will decrease when the file's reference count drops to zero
-## Macros and Flags
+### Helpful Macros and Constants
+- There are constants that you should use during VFS. These constants are defined in `config.h`
+	- `NFILES` - maximum number of open files
+	- `NAME_LEN` - maximum length for directory entry name
+- There are macros that you should use during VFS. To use these macros, you should pass in a vnode's `vn_mode`. These macros are defined in `stat.h`
+	- `S_ISCHR(mode)` - returns 1 if the vnode is a char device
+	- `S_ISDIR(mode)` - returns 1 if the vnode is a directory
+	- `S_ISBLK(mode)` - returns 1 if the vnode is a block device
+	- `S_ISREG(mode)` - returns 1 if the vnode is a regular file
+### OFLAGS, File Modes, and Masking
+- There will be flags passed into `do_open()` and `namev_open()` referred to as "oflags". These flags are defined in `fcntl.h`
+	- `O_CREAT` - create the file if it's non-existent
+	- `O_TRUNC` - truncate the file to zero length
+	- `O_APPEND` - append to the file
+	- `O_RDONLY` - file is read-only
+	- `O_WRONLY` - file is write-only
+	- `O_RDWR` - file is accessible to reading and writing
+-  To take advantage of flags, we use bit masking!
+	- For example, to check if a file is open only for writing, you can check if `oflags & O_WRONLY` returns 1
+- There are flags that specify the mode in which a file was opened to restrict operations that can be performed on the underlying vnode. These flags are defined in `file.h`
+	- `FMODE_READ`, `FMODE_WRITE`, `FMODE_APPEND`, `FMODE_MAX_VALUE` (all three)
+- In `do_open()` you will be converting oflags into file modes
+	- If you find that a file's access is read-only then the mode will be `FMODE_READ`
+	- To combine multiple mode flags, use `|`(`FMODE_READ | FMODE_WRITE` if the file is read and write accessible)
+	- If a file is accessible to reading and writing and the `O_APPEND` oflag is set, then you should use `FMODE_MAX_VALUE`
 ## To-Dos and To-Donts
 ## Namev
 ## Syscalls
