@@ -107,7 +107,32 @@
 		- `ramfs_mkdir()` will create the directory inside the root directory
 	- Now, the root directory has a `dev` directory!
 ## Files you'll be using during the project
-
+You will be directly modifying the following files:
+- `vfs_syscall.c`
+	- `do_x` operations that get called by syscalls you write in VM. These operations call the underlying vnode's operation to perform the action
+- `namev.c`
+	- Operations dealing with path parsing. These functions will be widely used in syscalls, so it's recommended that you start here
+- `open.c`
+	- File containing `do_open()` and a helper function for getting empty file descriptors
+- `vnode_specials.c`
+	- Special `vn_ops` for block and char devices
+- `proc.c`
+	- Manage file descriptor tables upon creating and destroying a process
+It will be helpful to refer to the following files:
+- `file.c`/`file.h`
+	- Functions for managing file refcount and fields for `file_t` struct
+- `vnode.c`/`vnode.h`
+	- Functions for managing vnode locks and refcount
+	- Fields for `vnode_t` struct
+	- Descriptions for different `vn_ops`
+- `ramfs.c`
+	- File system written for use during VFS. These functions are used when you call a vnode's operation such as `vn_op->lookup` calling `ramfs_lookup()`
+- `kernel/include/fs/stat.h`
+	- Useful for looking at `vn_mode` masks and macros
+- `kernel/include/fs/fcntl.h`
+	- Modes for file access. Helpful when implementing `do_open()` and `namev_open()`
+- `kernel/include/config.h`
+	- Constants for various parts of Weenix, including filesystem and vfs configuration parameters
 ## Testing
 - Write your own test code
 - Use the tests in `vfstest.c` (make sure you're using the file within the `kernel` folder as there is a `vfstest.c` that looks very similar in the `usr` folder)
