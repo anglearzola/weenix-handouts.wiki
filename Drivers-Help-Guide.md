@@ -1,5 +1,5 @@
 # What is Drivers?
-- Details, overview
+- Drivers are pieces of software that allow the operating system to communicate with hardware devices. For example, your computer has audio drivers, which might take sound data and process it so it can be played by your speakers.
 # Data Structures
 # Devices
 # TTY
