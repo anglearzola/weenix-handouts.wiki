@@ -36,12 +36,12 @@
 - Be sure to look at ramfs routines that affect refcounts such as `ramfs_lookup()` -- you want to `vput()` the vnode if you're no longer using it after `ramfs_lookup()` is called
 - You will *not* have to call `vget()` directly to retrieve vnodes during VFS. However, you may end up calling `fget()` directly to retrieve files. The alternative is accessing the process's file descriptor table directly for the file, with the difference being that `fget()` refs the file whereas accessing the file through the file descriptor table directly doesn't
 	- Refcounts for vnodes and files are different. A `file_t`'s reference count indicates how many times a `file_t` has been referenced—in other words, the number of file descriptor entries that refer to it. The reference count of its corresponding vnode will increase when the file is created and it will decrease when the file's reference count drops to zero
-## Constants, Macros and Flags
-### Helpful Macros and Constants
-- There are constants that you should use during VFS. These constants are defined in `config.h`
+## Macros and Flags
+### Helpful Macros
+- There are macros that you should use during VFS. Some of these macros are defined in `config.h`
 	- `NFILES` - maximum number of open files
 	- `NAME_LEN` - maximum length for directory entry name
-- There are macros that you should use during VFS. To use these macros, you should pass in a vnode's `vn_mode`. These macros are defined in `stat.h`
+- There are more macros defined in `stat.h`. To use these macros, you should pass in a vnode's `vn_mode`.
 	- `S_ISCHR(mode)` - returns 1 if the vnode is a char device
 	- `S_ISDIR(mode)` - returns 1 if the vnode is a directory
 	- `S_ISBLK(mode)` - returns 1 if the vnode is a block device
@@ -132,7 +132,7 @@ It will be helpful to refer to the following files:
 - `kernel/include/fs/fcntl.h`
 	- Modes for file access. Helpful when implementing `do_open()` and `namev_open()`
 - `kernel/include/config.h`
-	- Constants for various parts of Weenix, including filesystem and vfs configuration parameters
+	- Macros for various parts of Weenix, including filesystem and vfs configuration parameters
 ## Testing
 - Write your own test code
 - Use the tests in `vfstest.c` (make sure you're using the file within the `kernel` folder as there is a `vfstest.c` that looks very similar in the `usr` folder)
