@@ -19,3 +19,4 @@
 ### What is Register State?
 - Again, this is covered a lot more in depth in the VM Help Guide, particularly the section about fork(). 
 ## Data Structures
+- In this assignment, you'll mainly be implementing processes, drivers, and the scheduling systems surrounding them. 
