@@ -118,6 +118,7 @@ You will be directly modifying the following files:
 	- Special `vn_ops` for block and char devices
 - `proc.c`
 	- Manage file descriptor tables upon creating and destroying a process
+
 It will be helpful to refer to the following files:
 - `file.c`/`file.h`
 	- Functions for managing file refcount and fields for `file_t` struct
