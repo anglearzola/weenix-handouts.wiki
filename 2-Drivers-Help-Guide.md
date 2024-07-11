@@ -2,12 +2,14 @@
 - Drivers are pieces of software that allow the operating system to communicate with hardware devices. For example, your computer has audio drivers, which might take high level OS commands and process them into low level hardware commands that your speakers can understand and execute.
 - For this project, you will be coding portions of the drivers for a TTY, SATA hard disk drive, and some special memory devices.
 # Data Structures
-## ldisc (ldisc.h)
+## chardev
 - Contains the circular buffer as well as pointers into the buffer that split it into two sections, cooked and raw. Look for more detailed information about the struct in the ldisc.h file!
-## tty (tty.h)
-- This represents a single **T**ele**TY**pewriter. Most importantly, this struct contains an ldisc to handle incoming characters.
+
 # Devices
 # TTY
+- TTY stands for **T**ele**TY**pewriter. The name comes from a mechanical device that was used to send and receive typed messages, but now it generally refers to any Unix terminal.
+## tty (tty.h)
+- This struct represents our tty which contains some important members, including the virtual terminal where the text is printed to, a line discipline to handle incoming characters, and more.
 # Line Discipline
 - What it is and how typing a character works
 # Macros
