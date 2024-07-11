@@ -36,6 +36,23 @@
 - Initialization of the Idle Process (PID 0)
 - Destruction of Processes (proc_destroy in proc.c)
 ### What do you have to complete?
-- The bulk of proc.c (process creation, cleanup, waitpid, process killing)
+- The bulk of proc.c (process creation, cleanup, killing, and waitpid)
 - The bulk of kthread.c (thread creation, destruction, and cancelling. Don't worry about kthread_clone). 
-
+- Scheduling in sched.c (thread switching, making threads runnable, cancelling threads, putting threads to a (cancellable) sleep)
+## do_waitpid
+### This function may not seem too hard conceptually but you'll want to make sure that this function works. A broken do_waitpid will result in a lot of other broken functions. 
+- At a high level, do_waitpid is a function that waits for a child process of the current process to exit. 
+- In order to make sure that the current process is notified when a child process exits, we can use sched_sleep_on. Think of the current process as sleeping on the child process.
+- What should we do with an exited process? Destroy it, right?
+- Make sure to break up do_waitpid into two cases. If we wait for any process to exit (PID == -1), then we should just keep looking for a process until we find one that's exited. Otherwise, we should look for a process with the specified PID.
+- Again, make sure to test this function thoroughly! 
+## Testing
+A crucial but often overlooked part of software development is testing. Make sure to develop a particularly thorough test suite for Procs. Here are some things you might want to test:
+- Running several processes and threads concurrently. 
+- Processes and threads exit cleanly.
+- Exiting your kernel using proc_kill_all versus letting threads terminate manually. 
+- Processes' interactions with mutexes
+- Cleaning up of child processes. 
+- Cancellation of processes.
+- Waiting on child processes.
+## Debugging
