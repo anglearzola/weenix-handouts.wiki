@@ -35,12 +35,13 @@
 - Mutexes
 - Initialization of the Idle Process (PID 0)
 - Destruction of Processes (proc_destroy in proc.c)
+- Context Switching (core_switch in sched.c)
 ### What do you have to complete?
 - The bulk of proc.c (process creation, cleanup, killing, and waitpid)
 - The bulk of kthread.c (thread creation, destruction, and cancelling. Don't worry about kthread_clone). 
 - Scheduling in sched.c (thread switching, making threads runnable, cancelling threads, putting threads to a (cancellable) sleep)
 ## do_waitpid
-### This function may not seem too hard conceptually but you'll want to make sure that this function works. A broken do_waitpid will result in a lot of other broken functions. 
+This function may not seem too hard conceptually but you'll want to make sure that this function works. A broken do_waitpid will result in a lot of other broken functions. 
 - At a high level, do_waitpid is a function that waits for a child process of the current process to exit. 
 - In order to make sure that the current process is notified when a child process exits, we can use sched_sleep_on. Think of the current process as sleeping on the child process.
 - What should we do with an exited process? Destroy it, right?
@@ -56,3 +57,6 @@ A crucial but often overlooked part of software development is testing. Make sur
 - Cancellation of processes.
 - Waiting on child processes.
 ## Debugging
+- We've provided proc_info in proc.c as a means to print process metadata to the terminal. 
+- We've also provided proc_list_info in proc.c as a means to print metadata regarding a processes' children.
+- Use the `dbg` macro to print any information to the terminal. For this assignment, you will want to use `DBG_PROC`, i.e. `dbg(DBG_PROC, "Process %d exited", curpoc->p_pid)`
