@@ -7,10 +7,104 @@
 # Line Discipline
 - What it is and how typing a character works
 # Macros
+- There are several macros that you should be aware of that you will utilize in different files
+- `ldisc.c`
+	- `ldisc_to_tty(ldisc)`
+		- Takes in a line discipline and returns a `tty_t*`
+		- Defined in `ldisc.c`
+	- `LDISC_BUFFER_SIZE`
+		- The number of characters that can be stored in the line discipline
+		- Defined in `ldisc.h`
+- `memdevs.c`
+	- `MKDEVID(major, minor)`
+		- Takes in a major number and a minor number, and returns a `devid_t`
+	- `MEM_ZERO_DEVID`
+		- Equivalent of `MKDEVID(1,1)
+	- `MEM_NULL_DEVID`
+		- Equivalent of `MKDEVID(1,0)`
+	- You can use `MKDEVID` directly or one of the other defined macros to give a value for `cd_id`. For a deeper explanation of how it works read `dev.h` (though an understanding of this is not necessary)
+- `tty.c`
+	- `cd_to_tty(cd)`
+		- Takes in a chardev and returns a `tty_t*`
+		- Defined in `tty.h`
+- `sata.c`
+	- `SATA_SECTORS_PER_BLOCK`
+		- Use this in conjunction with `block_count` to figure out what sector you're reading/writing from
+	- `bdev_to_ata_disk(bd)`
+		- Takes in a block device and returns an `ata_disk_t*`
 # To-Dos and To-Donts
+## What is completed for you?
+- Virtual terminal implementation
+- Block devices (reads and writes in terms of blocks of bytes)
+- Character devices (reads and writes in terms of singular bytes)
+- Keyboard interaction
+- PCIe (peripheral component interconnect express)
+- The screen display (code that actually writes things to the screen)
+	- You will be writing code that essentially call functions that do work for you, but you'll also be writing code that deals with the line discipline and how different inputs are handled (such as backspaces, enter, etc.). The characters actually appearing on your screen visually is handled for you!
+## What do you have to complete?
+- The SATA block device that handles reads and writes to disks
+	- `sata_[read,write]_block()` in `sata.c`
+- Line discipline that handles interaction with terminals
+	- `ldisc_init()`, `ldisc_wait_read()`, `ldisc_read()`, `ldisc_key_pressed()`, `ldisc_get_current_line_raw()` in `ldisc.c`
+- TTY implementation
+	- `tty_[read,write]` in `tty.c`
+- Memory devices (`/dev/zero` and `/dev/null`)
+	- `memdevs_init()`, `null_[read,write]`, `zero_read()` in `memdevs.c`
+- Modify `initproc_run()` in `kmain.c` to have your terminals appear
 # Files you'll be using during the project
+You will be directly modifying the following files:
+- `ldisc.c`
+	- Functions that deal with managing your line discipline
+- `memdevs.c`
+	- Special memory devices, `/dev/null` and `/dev/zero`
+- `sata.c`
+	- Functions for reading from and writing to the disk
+- `tty.c`
+	- Functions for reading from and writing to TTY
+It will be helpful to refer to the following files:
+- `ldisc.h`
+	- Detailed comments describing line discipline and fields for `ldisc_t`
+- `sata.h`
+	- Fields for `ata_disk_t`
+- `tty.h`
+	- Fields for `tty_t`
+- `vterminal.c/vterminal.h`
+	- Not necessary to look through for the purposes of Weenix, but if you're curious about how the kshell works visually you can look through these files
+- `commands.c/commands.h/kshell.c`
+	- See how kshell commands are added so you can make your own!
 # Testing
+- Once you're ready to start testing your kshell, you can run the drivers tests in one of two ways
+	- Adding a `driverstest` command in your kshell that calls `driverstest_main()`
+	- Call `driverstest_main()` directly in `initproc_run()` as you did for `proctest_main()` during Procs
+- A list of cases to test for can be found on the [Drivers handout]([Drivers · brown-cs1690/handout Wiki (github.com)](https://github.com/brown-cs1690/handout/wiki/Drivers#46-testing))
+- Make sure all of your kshell commands work correctly and see if you can break it
+## Adding KShell Commands
+If you want to add your own kshell commands it's important to know how to do so. Whenever you add a new kshell command you should modify these files: 
+- `commands.c`
+	- Add a function with what you want your command to do
+- `commands.h`
+	- Add `KSHELL_CMD(name);`
+- `kshell.c`
+	- Add `kshell_add_command(name, function, description);`
+An example of adding a kshell command is the following:
+- `commands.c`
+```
+long kshell_green(kshell_t *ksh, size_t argc, char **argv) {
+	tty_t* tty = cd_to_tty(ksh->ksh_cd);
+	tty->tty_vterminal.attr = (vtattr_t) { 0, VTCOLOR_GREEN, VTC_DEFAULT_BACKGROUND };
+	vterminal_make_active(&tty->tty_vterminal);
+	return 0;
+}
+```
+- `commands.h`
+	- `KSHELL_CMD(green);`
+- `kshell.c`
+	- `kshell_add_command("green", kshell_green, "changes color of terminal to green");`
+The command should turn the text of your kshell to green when you use it! If you finish drivers early don't be afraid to look around the different kshell files and try adding your own functionality (though none of it will count for extra credit)
 # Debugging
+- As always, it may be helpful to use tools from the [debugging handout]([Debugging · brown-cs1690/handout Wiki (github.com)](https://github.com/brown-cs1690/handout/wiki/Debugging)) such as GDB, debugging statements, KASSERTs, etc.
+- Comment out drivers tests systematically and see where it could be going wrong
+- It may be helpful to draw out what your line discipline buffer looks like as you're modifying it and compare that to the actual output (using GDB)
 # FAQs
 - How are special characters handled?
     - Enter on blank line: The kshell prompt should print again
