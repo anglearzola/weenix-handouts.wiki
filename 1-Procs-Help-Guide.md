@@ -68,5 +68,5 @@ A crucial but often overlooked part of software development is testing. Make sur
 	- Start by reading through proc.h, kthread.h, sched.h, and kmutex.h
 	- Then work through proc.c, kthread.c, and sched.c in that order.
 - Why is Weenix shutting down early?
-        - Make sure you have a while loop in `initproc_run()` that waits `(do_waitpid())` until there are no more child processes before returning.
+	- Make sure you have a while loop in `initproc_run()` that waits `(do_waitpid())` until there are no more child processes before returning.
 
