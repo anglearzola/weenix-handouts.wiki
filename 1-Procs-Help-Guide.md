@@ -13,10 +13,10 @@
 3. If your thread is in the state KT_RUNNABLE, then the thread is not currently running but is in line to get a turn on the CPU. 
 4. If your thread is in the state KT_SLEEP, then the thread is blocked indefinitely. Threads could be in the state KT_SLEEP if they're, say, waiting for a mutex: any event that is in KT_SLEEP will not be asleep until the event that it's waiting on is finished. 
 5. If your thread is in the state KT_SLEEP_CANCELLABLE, then the thread is blocked indefinitely but can be interrupted. For example, a thread might be in the state KT_SLEEP_CANCELLABLE if there are no new characters to be read from the line discipline's buffer (don't worry if this doesn't make sense, we'll cover this in Drivers). 
-6. Finally, a thread will be exited when it finishes execution. Note that in Weenix, if a thread finishes execution, it's parent process will also have finished execution since Weenix processes only have one thread. So, when a kthread exists, it will notify its parent process, who will then clean up the process. 
+6. Finally, a thread will be exited when it finishes execution. Note that in Weenix, if a thread finishes execution, it's parent process will also have finished execution since Weenix processes only have one thread. So, when a kthread exits, it will notify its parent process, who will then clean up the process. 
 ### What is Virtual Memory?
 - Virtual Memory is covered a lot more in depth in the VM Help Guide. For now, just know that that's where the stack, heap, executable code, and various other data reside. 
 ### What is Register State?
 - Again, this is covered a lot more in depth in the VM Help Guide, particularly the section about fork(). 
 ## Data Structures
-- In this assignment, you'll mainly be implementing processes, drivers, and the scheduling systems surrounding them. 
+- In this assignment, you'll mainly be implementing processes, drivers, and the scheduling systems surrounding them. We'll 
