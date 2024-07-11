@@ -19,7 +19,7 @@ There are several macros that you should be aware of that you will utilize in di
 	- `MKDEVID(major, minor)`
 		- Takes in a major number and a minor number, and returns a `devid_t`
 	- `MEM_ZERO_DEVID`
-		- Equivalent of `MKDEVID(1,1)
+		- Equivalent of `MKDEVID(1,1)`
 	- `MEM_NULL_DEVID`
 		- Equivalent of `MKDEVID(1,0)`
 	- You can use `MKDEVID` directly or one of the other defined macros to give a value for `cd_id`. For a deeper explanation of how it works read `dev.h` (though an understanding of this is not necessary)
