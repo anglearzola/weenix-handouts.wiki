@@ -7,7 +7,7 @@
 # Line Discipline
 - What it is and how typing a character works
 # Macros
-- There are several macros that you should be aware of that you will utilize in different files
+There are several macros that you should be aware of that you will utilize in different files:
 - `ldisc.c`
 	- `ldisc_to_tty(ldisc)`
 		- Takes in a line discipline and returns a `tty_t*`
