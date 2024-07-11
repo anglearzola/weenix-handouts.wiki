@@ -61,4 +61,12 @@ A crucial but often overlooked part of software development is testing. Make sur
 - We've also provided proc_list_info in proc.c as a means to print metadata regarding a processes' children.
 - Use the `dbg` macro to print any information to the terminal. For this assignment, you will want to use `DBG_PROC`, i.e. `dbg(DBG_PROC, "Process %d exited", curpoc->p_pid)`
 ## FAQs
-- What should I see after I've successfully implemented 
+- What should I see in the QEMU window after finishing Procs?
+	- For now, a blank screen. Things will appear on the QEMU window after Drivers
+	- Make sure your editor terminal doesn't have any errors though!
+- That's a lot of code. Where should I start?
+	- Start by reading through proc.h, kthread.h, sched.h, and kmutex.h
+	- Then work through proc.c, kthread.c, and sched.c in that order.
+- Why is Weenix shutting down early?
+        - Make sure you have a while loop in `initproc_run()` that waits `(do_waitpid())` until there are no more child processes before returning.
+
