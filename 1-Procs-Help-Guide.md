@@ -4,7 +4,7 @@
 - A thread is the smallest unit of execution. They execute the code you write. In operating systems, processes typically have multiple threads associated with each process. However, in Weenix, we've decided to only include one thread per process to make life simpler. You will notice throughout Procs that threads are referenced inside of lists: see proc.h and kthread.h for more details. However, these processes will only have one thread associated with them at any given time. 
 ### What is a Process ID?
 - A Process ID (PID) is how processes are identified within Weenix. A PID of 0 is the idle process and a PID of 1 is the init process. We'll cover more about these two processes later. After 0 and 1, all processes are labeled sequentially, like 2, 3, and 4. 
-### What is a Process State?
+### What is Process State?
 - Processes can be in two states: PROC_RUNNING and PROC_DEAD. A running process is a process whose thread is running, whereas a dead process is a process whose thread has exited. Look at Thread State for more information.
 ### What is Thread State?
 - In kthread.h, you'll notice that there are six kthread_state_ts: KT_NO_STATE, KT_ON_CPU, KT_RUNNABLE, KT_SLEEP, KT_SLEEP_CANCELLABLE, and KT_EXITED. 
@@ -19,4 +19,23 @@
 ### What is Register State?
 - Again, this is covered a lot more in depth in the VM Help Guide, particularly the section about fork(). 
 ## Data Structures
-- In this assignment, you'll mainly be implementing processes, drivers, and the scheduling systems surrounding them. We'll 
+- In this assignment, you'll mainly be implementing processes, drivers, and the scheduling systems surrounding them. 
+### Processes (procs.h)
+- Contains metadata like the process ID, the process name, the associated thread, exit status, process state, etc. We highly recommend familiarizing yourself with procs.h before the assignment. Don't worry if some of the fields don't make sense; you'll be constantly updating your procs code as your Weenix becomes more sophisticated. 
+### Threads (kthread.h)
+- Contains a thread's return value, state, owned mutexes, etc. Like Procs, we highly recommend familiarizing yourself with kthread.h before the assignment. Again, don't worry if some of the fields don't make sense; you'll be updating your kthreads code in VM soon enough.
+### Mutexes (kmutex.h)
+- Contains the queue of threads that are waiting to obtain the mutex and a reference to the current holder of the mutex. Although you will not have to implement mutexes as part of Procs, it is crucial that you understand how mutexes work in conjunction with processes and threads.
+## Macros and Flags
+### Helpful Macros
+- PROC_RUNNING, PROC_DEAD: see "What is Process State?"
+- KT_NO_STATE, KT_ON_CPU, KT_RUNNABLE, KT_SLEEP, KT_SLEEP_CANCELLABLE, KT_EXITED: see "What is Thread State?" 
+## To-Dos and To-Donts
+### What is completed for you? 
+- Mutexes
+- Initialization of the Idle Process (PID 0)
+- Destruction of Processes (proc_destroy in proc.c)
+### What do you have to complete?
+- The bulk of proc.c (process creation, cleanup, waitpid, process killing)
+- The bulk of kthread.c (thread creation, destruction, and cancelling. Don't worry about kthread_clone). 
+
