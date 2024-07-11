@@ -60,3 +60,5 @@ A crucial but often overlooked part of software development is testing. Make sur
 - We've provided proc_info in proc.c as a means to print process metadata to the terminal. 
 - We've also provided proc_list_info in proc.c as a means to print metadata regarding a processes' children.
 - Use the `dbg` macro to print any information to the terminal. For this assignment, you will want to use `DBG_PROC`, i.e. `dbg(DBG_PROC, "Process %d exited", curpoc->p_pid)`
+## FAQs
+- What should I see after I've successfully implemented 
