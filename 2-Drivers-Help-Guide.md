@@ -5,6 +5,7 @@
 ## ldisc (ldisc.h)
 - Contains the circular buffer as well as pointers into the buffer that split it into two sections, cooked and raw. Look for more detailed information about the struct in the ldisc.h file!
 ## tty (tty.h)
+- This represents a single **T**ele**TY**pewriter. Most importantly, this struct contains an ldisc to handle incoming characters.
 # Devices
 # TTY
 # Line Discipline
