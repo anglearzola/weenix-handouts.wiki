@@ -86,7 +86,7 @@ It will be helpful to refer to the following files:
 - Once you're ready to start testing your kshell, you can run the drivers tests in one of two ways
 	- Adding a `driverstest` command in your kshell that calls `driverstest_main()`
 	- Call `driverstest_main()` directly in `initproc_run()` as you did for `proctest_main()` during Procs
-- A list of cases to test for can be found on the [Drivers handout]([Drivers · brown-cs1690/handout Wiki (github.com)](https://github.com/brown-cs1690/handout/wiki/Drivers#46-testing))
+- A list of cases to test for can be found on the [Drivers handout](https://github.com/brown-cs1690/handout/wiki/Drivers#46-testing)
 - Make sure all of your kshell commands work correctly and see if you can break it
 ## Adding KShell Commands
 If you want to add your own kshell commands it's important to know how to do so. Whenever you add a new kshell command you should modify these files: 
