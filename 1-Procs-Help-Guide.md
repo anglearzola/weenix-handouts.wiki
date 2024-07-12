@@ -87,9 +87,13 @@ In order to run your tests, you will have to call `proctest_main()` (`proctest.c
 	- For now, a blank screen. Things will appear on the QEMU window after Drivers
 	- Make sure your editor terminal doesn't have any errors though!
 - That's a lot of code. Where should I start?
-	- Start by reading through `proc.h`, `kthread.h`, sched.h, and `kmutex.h`
+	- Start by reading through `proc.h`, `kthread.h`, `sched.h`, and `kmutex.h`
 	- Then work through `proc.c`, `kthread.c`, and `sched.c` in that order.
 - Why is Weenix shutting down early?
 	- Make sure you have a while loop in `initproc_run()` that waits `(do_waitpid())` until there are no more child processes before returning.
 - What's the difference between threads and processes?
 	- Threads are roughly "units of execution" while processes are "units of resources"
+# Getting Started
+- Read. Read through all of the documentation we give you. It will save you _a lot_ of time if you spend some time reading through things and understanding how Procs works. You won't get a 100% understanding on your first read, but it's good to have some baseline understanding of what you're implementing
+	- Start with reading through the header files, `proc.h`, `kthread.h`, `sched.h`, `kmutex.h`, `slab.h` and `list.h`
+- You may find this to be overwhelming. Weenix may be a codebase that's bigger than what you're used to working with. However, you'll spend enough time going through it that it'll become easier to navigate. Projects are organized in their own folders to make it even easier. As long as you spend some time reading through everything first, understanding how it works conceptually, and *process* the information, you'll be okay! Don't be afraid to ask your mentor TA any questions you have or to ask on Edstem. We know you can get through this :)
