@@ -163,7 +163,7 @@ It will be helpful to refer to the following files:
 	- Systematically comment out the test functions in `vfstest_main`, run `vfstest`, and see if Weenix can halt
 	- Try setting a conditional breakpoint on `vref` for the vnode of interest. Keep track of the vnode ref counts yourself and break if it reaches a number it is not supposed to be
 ## Getting Started
-- Double check that VFS = 1 is set in `Config.mk`
+- Double check that VFS = 1 is set in `Config.mk` and run `make clean all`
 - Read. Read through all of the documentation we give you. It will save you *a lot* of time if you spend some time reading through things and understanding how VFS works. You won't get a 100% understanding on your first read, but it's good to have some baseline understanding of what you're implementing
 - Start with `namev_lookup()`, `namev_dir()` and `namev_open()`
 - Move onto the system calls. They will utilize your namev functions
