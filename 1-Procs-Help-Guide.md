@@ -24,7 +24,12 @@ In `kthread.h`, you'll notice that there are six `kthread_state_t`s: `KT_NO_STAT
 - `KT_RUNNABLE` - the thread is not currently running but is in line to get a turn on the CPU. 
 - `KT_SLEEP` - the thread is blocked indefinitely. Threads could be in the state `KT_SLEEP` if they're, say, waiting for a mutex. Any event that is in `KT_SLEEP` will not be asleep until the event that it's waiting on is finished. 
 - `KT_SLEEP_CANCELLABLE` - the thread is blocked indefinitely but can be interrupted. For example, a thread might be in the state `KT_SLEEP_CANCELLABLE` if there are no new characters to be read from the line discipline's buffer (don't worry if this doesn't make sense, we'll cover this in Drivers). 
-- `KT_EXITED` - when a thread finishes execution. Note that in Weenix, if a thread finishes execution, its parent process will also have finished execution since Weenix processes only have one thread. So, when a kthread exits, it will notify its parent process, who will then clean up the process. 
+- `KT_EXITED` - when a thread finishes execution. Note that in Weenix, if a thread finishes execution, its parent process will also have finished execution since Weenix processes only have one thread. So, when a kthread exits, it will notify its parent process, who will then clean up the process.
+### Scheduling
+- The scheduling is similar to how it occurs in uthreads. The run queue is used for threads waiting to run (no priority in Weenix)
+- A thread may be waiting on a sleep queue, such as waiting for a mutex or waiting for a child process to exit
+	- A thread that is not currently running must be on some queue
+- *Threads* are scheduled, not *processes* 
 ## Mutexes (`kmutex_t`)
 - Contains the queue of threads that are waiting to obtain the mutex and a reference to the current holder of the mutex. Although you will not have to implement mutexes as part of Procs, it is crucial that you understand how mutexes work in conjunction with processes and threads.
 ## Lists (`list_t/link_list_t`)
@@ -59,11 +64,6 @@ This function may not seem too hard conceptually but you'll want to make sure th
 - What should we do with an exited process? Destroy it, right?
 - Make sure to break up `do_waitpid()` into two cases. If we wait for any process to exit (PID == -1), then we should just keep looking for a process until we find one that's exited. Otherwise, we should look for a process with the specified PID.
 - Again, make sure to test this function thoroughly! 
-# Scheduling
-- The scheduling is similar to how it occurs in uthreads. The run queue is used for threads waiting to run (no priority in Weenix)
-- A thread may be waiting on a sleep queue, such as waiting for a mutex or waiting for a child process to exit
-	- A thread that is not currently running must be on some queue
-- *Threads* are scheduled, not *processes*
 # Testing
 A crucial but often overlooked part of software development is testing. Make sure to develop a particularly thorough test suite for Procs. 
 Here are some things you might want to test:
