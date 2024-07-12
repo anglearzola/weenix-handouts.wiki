@@ -2,9 +2,11 @@
 - Drivers are pieces of software that allow the operating system to communicate with hardware devices. For example, your computer has audio drivers, which might take high level OS commands and process them into low level hardware commands that your speakers can understand and execute.
 - For this project, you will be coding portions of the drivers for a TTY, SATA hard disk drive, and some special memory devices.
 # Data Structures
-## chardev
 
 # Devices
+## Character Devices
+## Block Devices
+## Memory Devices
 # TTY
 - TTY stands for **T**ele**TY**pewriter. The name comes from a mechanical device that was used to send and receive typed messages, but now it generally refers to any Unix terminal.
 ## tty (tty.h)
