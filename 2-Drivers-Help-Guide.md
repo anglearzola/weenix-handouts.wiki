@@ -96,7 +96,7 @@ If you want to add your own kshell commands it's important to know how to do so.
 	- Add `KSHELL_CMD(name);`
 - `kshell.c`
 	- Add `kshell_add_command(name, function, description);`
-An example of adding a kshell command is the following:
+### KShell Command Example
 - `commands.c`
 ```
 long kshell_green(kshell_t *ksh, size_t argc, char **argv) {
@@ -113,7 +113,7 @@ long kshell_green(kshell_t *ksh, size_t argc, char **argv) {
 
 The command should turn the text of your kshell to green when you use it! If you finish drivers early don't be afraid to look around the different kshell files and try adding your own functionality (though none of it will count for extra credit)
 # Debugging
-- As always, it may be helpful to use tools from the [debugging handout]([Debugging · brown-cs1690/handout Wiki (github.com)](https://github.com/brown-cs1690/handout/wiki/Debugging)) such as GDB, debugging statements, KASSERTs, etc.
+- As always, it may be helpful to use tools from the [debugging handout](https://github.com/brown-cs1690/handout/wiki/Debugging) such as GDB, debugging statements, KASSERTs, etc.
 - Comment out drivers tests systematically and see where it could be going wrong
 - It may be helpful to draw out what your line discipline buffer looks like as you're modifying it and compare that to the actual output (using GDB)
 # FAQs
