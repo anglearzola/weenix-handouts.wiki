@@ -1,4 +1,4 @@
-1. ## What is a Process?
+## What is a Process?
 - A Process is an instance of a computer program. Processes contain various threads (one thread in the case of Weenix) as well as various metadata: executable code (the program itself), the Process ID, the process state, virtual memory (stack, heap, text, data), register state, and references to children processes. This might sound a bit scary, so we'll walk through each of these components one-by-one.
 ### What is a Thread?
 - A thread is the smallest unit of execution. They execute the code you write. In operating systems, processes typically have multiple threads associated with each process. However, in Weenix, we've decided to only include one thread per process to make life simpler. You will notice throughout Procs that threads are referenced inside of lists: see proc.h and kthread.h for more details. However, these processes will only have one thread associated with them at any given time. 
