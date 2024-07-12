@@ -13,6 +13,7 @@
 - This struct represents our tty which contains some important members, including the virtual terminal where the text is printed to, a line discipline to handle incoming characters, and more.
 # Line Discipline
 - What it is and how typing a character works
+
 Note from Angel: Please mention something about this: If the line discipline is full, all incoming characters should be ignored. Leave one byte open for a potential new line character, and special characters can be executed (if there's one spot open in the line discipline you can execute `ETX`, `EOT` and `\n`
 # Macros
 There are several macros that you should be aware of that you will utilize in different files:
