@@ -3,7 +3,6 @@
 - For this project, you will be coding portions of the drivers for a TTY, SATA hard disk drive, and some special memory devices.
 # Data Structures
 ## chardev
-- Contains the circular buffer as well as pointers into the buffer that split it into two sections, cooked and raw. Look for more detailed information about the struct in the ldisc.h file!
 
 # Devices
 # TTY
