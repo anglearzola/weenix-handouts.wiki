@@ -17,8 +17,10 @@
 ## ldisc (ldisc.c)
 - This struct represents the line discipline and is implemented using a circular buffer, with three pointers to divide the buffer into, raw, cooked, and empty.
 - When all three pointers are equal, the buffer could be full or empty, so we have a flag to differentiate between the two states.
-- The buffer is only flushed when one of `ETX`, `EOT`, or`\n` is received.
-- 
+- The buffer is only flushed when one of `ETX`, `EOT`, or `\n` is received.
+- Tips:
+	- When the buffer is full, all incoming characters should be ignored
+	- To prevent the scenario where a full buffer cannot be flushed, we leave one byte open for one of `ETX`, `EOT`, or `\n`. This allows us to flush a "full" buffer.
 
 Note from Angel: Please mention something about this: If the line discipline is full, all incoming characters should be ignored. Leave one byte open for a potential new line character, and special characters can be executed (if there's one spot open in the line discipline you can execute `ETX`, `EOT` and `\n`
 # Macros
