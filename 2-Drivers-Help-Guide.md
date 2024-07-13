@@ -13,7 +13,7 @@
 - This struct represents our tty and contains some important members, including the virtual terminal where the text is printed to, and a line discipline to handle incoming characters.
 - ttys are character devices and employ their own versions of read and write operations (which you will implement).
 # Line Discipline
-- The line discipline is the layer between the character device interface (tty.c) and the lower level driver (keyboard.c).
+- The line discipline is the layer between the character device interface (`tty.c`) and the lower level driver (`keyboard.c`).
 ## ldisc (ldisc.c)
 - This struct represents the line discipline and is implemented using a circular buffer, with three pointers to divide the buffer into, raw, cooked, and empty.
 - When all three pointers are equal, the buffer could be full or empty, so we have a flag to differentiate between the two states.
