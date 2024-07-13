@@ -11,7 +11,7 @@
 - TTY stands for **T**ele**TY**pewriter. The name comes from a mechanical device that was used to send and receive typed messages, but now it generally refers to any Unix terminal.
 ## tty (tty.h)
 - This struct represents our tty and contains some important members, including the virtual terminal where the text is printed to, and a line discipline to handle incoming characters.
-- ttys are character devices and employ their own versions of read and write operations (which you will implement).
+- ttys are character devices and employ their own versions of read and write operations ('tty_cdev_ops').
 # Line Discipline
 - The line discipline is the layer between the character device interface (`tty.c`) and the lower level driver (`keyboard.c`).
 - It processes and stores incoming characters
