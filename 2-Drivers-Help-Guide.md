@@ -10,9 +10,15 @@
 # TTY
 - TTY stands for **T**ele**TY**pewriter. The name comes from a mechanical device that was used to send and receive typed messages, but now it generally refers to any Unix terminal.
 ## tty (tty.h)
-- This struct represents our tty which contains some important members, including the virtual terminal where the text is printed to, a line discipline to handle incoming characters, and more.
+- This struct represents our tty and contains some important members, including the virtual terminal where the text is printed to, and a line discipline to handle incoming characters.
+- ttys are character devices and employ their own versions of read and write operations (which you will implement).
 # Line Discipline
-- What it is and how typing a character works
+- The line discipline is the layer between the character device interface (tty.c) and the lower level driver (keyboard.c).
+## ldisc (ldisc.c)
+- This struct represents the line discipline and is implemented using a circular buffer, with three pointers to divide the buffer into, raw, cooked, and empty.
+- When all three pointers are equal, the buffer could be full or empty, so we have a flag to differentiate between the two states.
+- The buffer is only flushed when one of `ETX`, `EOT`, or`\n` is received.
+- 
 
 Note from Angel: Please mention something about this: If the line discipline is full, all incoming characters should be ignored. Leave one byte open for a potential new line character, and special characters can be executed (if there's one spot open in the line discipline you can execute `ETX`, `EOT` and `\n`
 # Macros
