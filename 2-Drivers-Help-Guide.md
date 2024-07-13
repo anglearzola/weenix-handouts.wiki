@@ -14,10 +14,12 @@
 - ttys are character devices and employ their own versions of read and write operations (which you will implement).
 # Line Discipline
 - The line discipline is the layer between the character device interface (`tty.c`) and the lower level driver (`keyboard.c`).
+- It processes and stores incoming characters
 ## ldisc (ldisc.c)
 - This struct represents the line discipline and is implemented using a circular buffer, with three pointers to divide the buffer into, raw, cooked, and empty.
 - When all three pointers are equal, the buffer could be full or empty, so we have a flag to differentiate between the two states.
 - The buffer is only flushed when one of `ETX`, `EOT`, or `\n` is received.
+- We flush the buffer by cooking any raw characters, then signaling any thread that is waiting on the ldisc
 - Tips:
 	- When the buffer is full, all incoming characters should be ignored
 	- To prevent the scenario where a full buffer cannot be flushed, we leave one byte open for one of `ETX`, `EOT`, or `\n`. This allows us to flush a "full" buffer.
