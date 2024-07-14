@@ -10,7 +10,7 @@
 - Devices that store lots of data, often in blocks, and read/write at this block level (hard drives, cds, etc.)
 ## Memory Devices
 - `/dev/null` is a data sink that discards all data written to it
-- `/dev/zero' is a data source that returns as many null bytes as requested
+- `/dev/zero` is a data source that returns as many null bytes as requested
 # TTY
 - TTY stands for **T**ele**TY**pewriter. The name comes from a mechanical device that was used to send and receive typed messages, but now it generally refers to any Unix terminal.
 ## tty (tty.h)
