@@ -2,24 +2,23 @@
 - Drivers are pieces of software that allow the operating system to communicate with hardware devices. For example, your computer has audio drivers, which might take high level OS commands and process them into low level hardware commands that your speakers can understand and execute.
 - For this project, you will be coding portions of the drivers for a TTY, SATA hard disk drive, and some special memory devices.
 # Data Structures
-
-# Devices
-## Character Devices
+## Devices
+### Character Devices
 - Devices that read/write one byte at a time (tty, keyboard, etc.)
-## Block Devices
+### Block Devices
 - Devices that store lots of data, often in blocks, and read/write at this block level (hard drives, cds, etc.)
-## Memory Devices
+### Memory Devices
 - `/dev/null` is a data sink that discards all data written to it
 - `/dev/zero` is a data source that returns as many null bytes as requested
-# TTY
+## TTY
 - TTY stands for **T**ele**TY**pewriter. The name comes from a mechanical device that was used to send and receive typed messages, but now it generally refers to any Unix terminal.
-## tty (tty.h)
+### tty (tty.h)
 - This struct represents our tty and contains some important members, including the virtual terminal where the text is printed to, and a line discipline to handle incoming characters.
 - ttys are character devices and employ their own versions of read and write operations (`tty_cdev_ops`).
-# Line Discipline
+## Line Discipline
 - The line discipline is the layer between the character device interface (`tty.c`) and the lower level driver (`keyboard.c`).
 - It processes and stores incoming characters
-## ldisc (ldisc.c)
+### ldisc (ldisc.c)
 - This struct represents the line discipline and is implemented using a circular buffer, with three pointers to divide the buffer into, raw, cooked, and empty.
 - When all three pointers are equal, the buffer could be full or empty, so we have a flag to differentiate between the two states.
 - The buffer is only flushed when one of `ETX`, `EOT`, or `\n` is received.
@@ -27,8 +26,6 @@
 - Tips:
 	- When the buffer is full, all incoming characters should be ignored
 	- To prevent the scenario where a full buffer cannot be flushed, we leave one byte open for one of `ETX`, `EOT`, or `\n`. This allows us to flush a "full" buffer.
-
-Note from Angel: Please mention something about this: If the line discipline is full, all incoming characters should be ignored. Leave one byte open for a potential new line character, and special characters can be executed (if there's one spot open in the line discipline you can execute `ETX`, `EOT` and `\n`
 # Macros
 There are several macros that you should be aware of that you will utilize in different files:
 - `ldisc.c`
