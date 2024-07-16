@@ -1,7 +1,6 @@
 # What is Drivers?
 - Drivers are pieces of software that allow the operating system to communicate with hardware devices. For example, your computer has audio drivers, which might take high level OS commands and process them into low level hardware commands that your speakers can understand and execute.
 - For this project, you will be coding portions of the drivers for a TTY, SATA hard disk drive, and some special memory devices.
-# Data Structures
 ## Devices
 ### Character Devices
 - Devices that read/write one byte at a time (tty, keyboard, etc.)
