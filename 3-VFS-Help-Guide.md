@@ -139,7 +139,7 @@ It will be helpful to refer to the following files:
 - Use the tests in `vfstest.c` (make sure you're using the file within the `kernel` folder as there is a `vfstest.c` that looks very similar in the `usr` folder)
 	- kshell command: `vfstest` or call `vfstest_main()` in `kmain.c` (as you've done for Drivers and Procs
 		- Weenix should be able to halt cleanly even after running `vfstest` multiple times!
-	- Make sure the relevant debug printouts are on so you can see `vfstest()`'s full output
+	- Make sure the relevant debug printouts are on so you can see `vfstest`'s full output
 	- You can comment out tests to make sure that individual tests/sections pass (and don't prevent Weenix from halting cleanly)
 		- If you're encountering refcount issues it would be very helpful to comment out each function in the test suite and uncomment them out slowly to see where the refcount issue occurs
 ## Debugging
