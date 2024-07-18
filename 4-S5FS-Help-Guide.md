@@ -1,12 +1,100 @@
 # What is System V File System (S5FS)?
+- System V File System (S5FS) is a file system based on the original Unix file system. In this project, you will be providing a new file system implementation for the VFS interface. While we used RamFS in previous projects as your file system, during S5FS and VM you'll be using your implementation of S5FS as the file system
+- We want our file system to have permanent storage (such as residing on disk), to be quick, easy, and efficient to use. Changes made during VFS would not persist because we were storing files on RAM (volatile storage). Changes in S5FS will persist because we're storing files on the disk (nonvolatile storage)
+	- You've already laid some of the ground work for working with the disk in Drivers (`sata.c`), and VFS (the layer of abstraction that will call the various functions you write in S5FS!)
+# Disk Layout
 # Data Structures
+## Inodes (`s5_inode_t`)
+## S5 Node (`s5_node_t`)
+## S5FS (`s5fs_t`)
+## Super Block (`s5_super_t`)
+## Dirents (`s5_dirent_t`)
+## Pframes (`pframe_t`)
+
 # Macros
+There are a number of macros that you will become acquainted with throughout this project. Most of them can be found in `s5fs.h`. It will also be helpful to refer back to the macros from VFS
+## Casting Macros
+- These macros essentially cast types by using offsets and structs
+	- `VNODE_TO_S5NODE(vn)` - cast from a `vnode_t*` to a `s5_node_t*`
+	- `FS_TO_S5FS(fs)` - cast from a `fs_t*` to a `s5fs_t*`
+	- `VNODE_TO_S5FS(vn)` - cast from a `vnode_t*` to a `s5fs_t*`
+## Math Macros
+- These macros use some underlying math to return a number
+	- `S5_DATA_BLOCK(seekptr)` - given a file offset (in terms of bytes), returns the block number that it is in
+	- `S5_DATA_OFFSET(seekptr)` - given a file offset (in terms of bytes), returns the offset into the pointer's block (where in the block the data is)
+	- `S5_INODE_BLOCK(inum)` - given an inode number, tells the block that inode is stored in
+## Value Macros
+S5_NIDRECT_BLOCKS 
+S5_NDIRECT_BLOCKS 
+S5_BLOCK_SIZE
+S5_NBLKS_PER_FNODE 
+S5_MAX_FILE_BLOCKS
+S5_INODE_OFFSET
+S5_TYPE_[DATA, DIR, CHR, BLK] 
+S5_NAME_LEN
+S5_DIRENTS_PER_BLOCK 
+S5_INODES_PER_BLOCK
 # To-Dos and To-Donts
 ## What is completed for you?
+- File system mounting/unmounting
+- File truncation
+- Allocating inodes
+- Freeing blocks
+- Many finer details and much of page frame retrieval/freeing
 ## What do you have to complete?
+- High-level functions that work with the VFS interface
+	- Linking, renaming, making directories, etc.
+- Low-level subroutines that get utilized in the higher-level functions
 # Files you'll be using during the project
 You will be directly modifying the following files:
+- `s5fs.c`
+	- High-level functions that provide the underlying functionality for `do_x` functions in VFS. For example, `do_write()` would utilize `s5fs_write()`
+- `s5fs_subr.c`
+	- Low-level subroutines that provide helpful functionality in `s5fs.c`
+
+It will be helpful to refer to `s5fs.h`. It contains a variety of structs and macros that you will be using throughout this project. 
 # Testing
+- Write your own test code
+- You want to be sure that tests run by `vfstest` still pass while using S5FS as your file system
+- Use the tests in `s5fstest.c` (make sure you're using the file within the `kernel` folder as there is a `s5fstest.c` that looks very similar in the `usr` folder)
+	- kshell command: `s5fstest` or call `s5fstest_main()` in `kmain.c`
+	- Make sure the relevant debug printouts are on so you can see `s5fstest`'s full output
+	- You can comment out tests to make sure that individual tests/sections pass (and don't prevent Weenix from halting cleanly)
+		- If you're encountering refcount issues it would be very helpful to comment out each function in the test suite and uncomment them out slowly to see where the refcount issue occurs
+- You should also make sure you're tetsing indirect blocks, sparse blocks, running out of inodes, data blocks, or file length, and that changes persist even after shutting down and rebooting
+	- Take advantage of the `hamlet` file that's provided to you. It will be helpful for testing
+	- It's important that you try testing different cases because your implementation can still contain bugs despite passing `s5fstest` and `vfstest`, which you may not catch until VM (true story)
+	- To test that changes persist, you should make changes to the disk (such as creating a new file), halt Weenix, then use `./weenix` instead of `./weenix -n` to start Weenix with the same disk (as opposed to using a new disk)
 # Debugging
+- Use the strategies from the previous projects (especially from VFS because there's overlap)
+- Enable/disable debug printouts by setting `INIT_DBG_MODES` variable in `kernel/util/debug.c`
+	- When your Weenix runs, you'll see things outputted like test results and other helpful information based on the flags you've enabled
+	- Use `test`, `vfs`, `fref`, `vnref`, `s5fs` (they don't all have to be on at the same time)
+		- You can find how these are used by searching up `dbg(...)` which should give you the different files (such as the testing files) that debug printouts are used in
+	- You can find a list of possible flags in `debug.h`
+- A tool has been provided to you for helping you examine your disk without running weenix, `fsmaker`
+	- Run `./fsmaker -h` to see how to use it
 # FAQs
+The following questions (and more) can be viewed on the [Files and Memory Wiki](https://github.com/brown-cs1690/handout/wiki/Files-and-Memory-Wiki)
+- How are vnodes related to inodes?
+	- Inodes are the file system counterpart to the vnodes. They are specific to the file system and they are stored on the disk (whereas vnodes are stored in kernel memory). Vnodes are put away as you use them, so by the time Weenix shuts down you shouldn't have any active vnodes. Inodes are saved on the disk, so when you want to create vnodes later you can use the inode information saved on disk (see `s5fs_read_vnode()` in `s5fs.c`)
+- What are inodes?
+	- They represent files that are stored on disk, and inodes themselves are stored on disk. The inode keeps track of the data blocks associated with it using a list of block numbers (some stored in the inode itself (direct blocks) and some stored in a separate "indirect" block) that can point to blocks scattered throughout the disk
+- Do the direct blocks and indirect block actually store the data that the inode represents?
+	- No, these are just block numbers that refer to where the data is stored on the disk. You will need to use the block numbers to get a page frame with the data
+- What are `s5_node_t`s?
+	- `s5_node_t`s contain both an inode and a vnode (and whether the inode is dirty) that correspond to the same filesystem object
+- When should inodes be marked as dirty?
+	- Marking an inode as dirty means that any changes you have made will eventually be flushed to disk, but prior to that the disk remains unmodified (which means that if the system crashes, these changes will be lost). The inode should be marked dirty when the metadata of the file that it represents not when the data of the file that it represents has been modified
+- What are sparse blocks?
+	- Blocks of all zeros (that don't contain any data) are considered "sparse." In an inode's direct blocks or in the indirect block, they are denoted with a disk block number of 0
+- What's the difference between a disk block number and a file block number?
+	- A file block number indicates the block of the file relative to the file. For example, an offset of 5000 bytes into a file means you would be within file block number 1 (5000 / 4096). A block number refers to blocks relative to the disk. File block number 1 may be the 500th block in the disk
+- How do memory objects relate to what is stored on the disk?
+	- The disk on Weenix is represented as a block device, which is a device that accesses data in terms of blocks (in comparison to character devices that transfer/receive a single character/byte at a time) The routines that you have written in `sata.c` (or that have been written for you) will eventually be called any time the disk is accessed. `sata_read_block` and `sata_write_block` will read from and write data to disk, which will be called with calls to `blockdev_fill_pframe`. Anything from the disk that is cached in RAM will be in the block device's memory object. In other words, any disk block that is not sparse will be cached in the block device's memory object. When Weenix is shutting down, all the data blocks that have been modified will be flushed to disk using `blockdev_flush_pframe`.
 # Getting Started
+- Double check that S5FS = 1 is set in `Config.mk` and run `make clean all`
+- Read. Read through all of the documentation we give you. It will save you _a lot_ of time if you spend some time reading through things and understanding how S5FS works. You won't get a 100% understanding on your first read, but it's good to have some baseline understanding of what you're implementing
+- You're only working in `s5fs.c` and `s5fs_subr.c`. You should be okay to start with either file
+	- `s5fs.c` deals with the high-level system calls for S5FS (the underlying functions that get called by higher level VFS functions) -- similar to `ramfs.c`. For example, `do_write()` would call `s5fs_write()`
+	- `s5fs_subr` deals with low-level subroutines. They represent common functionality that may be useful to reuse in the higher level system calls. The subroutines are *challenging* but they'll help you become very familiar with how the disk and file system work
