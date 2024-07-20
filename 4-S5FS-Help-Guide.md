@@ -19,12 +19,6 @@
 - You have page frames, which are each responsible for tracking one page/block of data, and memory objects, which have a number of pframes that hold the data for the memory object
 	- Pframes are used to reference blocks of files, blocks of a device, and blocks of segments of memory. They store metadata about the page they hold and a reference to that page in memory. If a file isn't paged into memory, there isn't a pframe for it yet
 - When you're working with pframes, you're going to check if they exist, and if they don't then you will retrieve them. You won't directly call functions like `mobj_get_pframe()`. Instead, you'll use functions that wrap around those calls. When you are done using a pframe, you want to make sure you call the appropriate release function. For example, you may have to call `s5_release_disk_block()` or `s5_release_file_block()`. This will unlock the pframe's mutex (it will be locked when you get it)
-## Inodes (`s5_inode_t`)
-## S5 Node (`s5_node_t`)
-## S5FS (`s5fs_t`)
-## Super Block (`s5_super_t`)
-## Dirents (`s5_dirent_t`)
-## Pframes (`pframe_t`)
 
 # Macros
 There are a number of macros that you will become acquainted with throughout this project. Most of them can be found in `s5fs.h`. It will also be helpful to refer back to the macros from VFS
