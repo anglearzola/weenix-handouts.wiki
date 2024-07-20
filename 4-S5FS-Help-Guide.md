@@ -2,8 +2,23 @@
 - System V File System (S5FS) is a file system based on the original Unix file system. In this project, you will be providing a new file system implementation for the VFS interface. While we used RamFS in previous projects as your file system, during S5FS and VM you'll be using your implementation of S5FS as the file system
 - We want our file system to have permanent storage (such as residing on disk), to be quick, easy, and efficient to use. Changes made during VFS would not persist because we were storing files on RAM (volatile storage). Changes in S5FS will persist because we're storing files on the disk (nonvolatile storage)
 	- You've already laid some of the ground work for working with the disk in Drivers (`sata.c`), and VFS (the layer of abstraction that will call the various functions you write in S5FS!)
-# Disk Layout
 # Data Structures
+## Inodes (`s5_inode_t`)
+- Inodes allow you to store information about different types of data such as files, directories, etc. In VFS, you worked with vnodes, but vnodes were temporarily used when your Weenix was operating (stored in Kernel memory). When your Weenix shuts down you need some way of storing the changes on the disk -- that's where inodes come in. Inodes will store information that gets used to actually create the vnodes you're working with so that changes persist even after Weenix shuts down
+- Information such as file size, the inode's number, linkcount and the blocks that make it up are included in the data structure. For the direct blocks, it's an array of block numbers that make up the file. For the indirect block, it's a block number that contains more block numbers. For example, if the indirect block is 526, then that is saying that in block 526, there are more block numbers available that can correspond to this file. When using the indirect block, you will have to retrieve that block and treat the block as an array of integers (using the `pf_addr` of a page frame). If the indirect block is 0, that means it hasn't been allocated yet
+## S5 Node (`s5_node_t`)
+- A more general structure that contains a vnode and inode (representations of the same data), as well as a field to indicate whether the inode is dirtied
+## S5FS (`s5fs_t`)
+- An in-memory representation of a S5FS filesystem
+## Super Block (`s5_super_t`)
+- The first block of the disk. It contains metadata about the file system. This will be something you become more acquainted with when you're writing `s5_alloc_block()` and manipulating the free blocks list
+## Dirents (`s5_dirent_t`)
+- Contents of a directory entry. It contains the inode number and name of the directory entry
+## Pframes (`pframe_t`)
+- Pframes (short for page frames) are part of the VM caching system. It allows us to manipulate pages in memory, which then get written back to disk when Weenix shuts down
+- You have page frames, which are each responsible for tracking one page/block of data, and memory objects, which have a number of pframes that hold the data for the memory object
+	- Pframes are used to reference blocks of files, blocks of a device, and blocks of segments of memory. They store metadata about the page they hold and a reference to that page in memory. If a file isn't paged into memory, there isn't a pframe for it yet
+- When you're working with pframes, you're going to check if they exist, and if they don't then you will retrieve them. You won't directly call functions like `mobj_get_pframe()`. Instead, you'll use functions that wrap around those calls. When you are done using a pframe, you want to make sure you call the appropriate release function. For example, you may have to call `s5_release_disk_block()` or `s5_release_file_block()`. This will unlock the pframe's mutex (it will be locked when you get it)
 ## Inodes (`s5_inode_t`)
 ## S5 Node (`s5_node_t`)
 ## S5FS (`s5fs_t`)
