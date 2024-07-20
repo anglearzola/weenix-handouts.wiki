@@ -7,20 +7,20 @@
 	- You will be writing these syscalls in VM, which in the process ultimately calls upon the `do` methods that you write in VFS
 - For a visual of where VFS fits into Weenix take a look at slide 3 of the help slides
 ## Data Structures
-### Vnodes (vnode_t)
+### Vnodes (`vnode_t`)
 - Can represent files, directories, links, block devices, and character devices. Depending on what it represents, the vnode operations and the associated routines may vary (`vn_ops`). These operations manipuate the data the vnode represents (reading, writing, etc.)
 - Each one is initialized by the filesystem
 - One for each directory and file (and link, etc.)
 - Contains operations (methods) for this object (function pointers to the underlying filesystem functions)
 - Contains attributes such as type of vnode and pointer to inode (filesystem implementation's counterpart to vnode)
-### Files (file_t)
+### Files (`file_t`)
 - Represents files on the filesystem
 - Contains the position in the file you're currently at
 - Contains the mode in which the file was opened (read, write, append, max)
 - Contains the underlying vnode corresponding to the file
 - Files are "open" when they're being pointed to in a process's file descriptor table. If a file descriptor is pointing to NULL then that file descriptor is not being used
 	- Multiple processes or different file descriptor entries in the same process can point to the same `file_t` , so it's important to manage your locks correctly!
-### File System (fs_t)
+### File System (`fs_t`)
 - Represents the filesystem itself
 - Includes info like the root vnode of the filesystem ("/"), FS ops (like reading vnodes, i.e. initializing a vnode from the underlying filesystem)
 - Only one mounted filesystem is required - and the mounting is hard-coded (don't need to worry about it). For more information about mounting, refer to the VFS handout
