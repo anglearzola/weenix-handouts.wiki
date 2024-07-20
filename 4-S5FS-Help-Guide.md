@@ -18,22 +18,23 @@ There are a number of macros that you will become acquainted with throughout thi
 	- `VNODE_TO_S5NODE(vn)` - cast from a `vnode_t*` to a `s5_node_t*`
 	- `FS_TO_S5FS(fs)` - cast from a `fs_t*` to a `s5fs_t*`
 	- `VNODE_TO_S5FS(vn)` - cast from a `vnode_t*` to a `s5fs_t*`
-## Math Macros
-- These macros use some underlying math to return a number
-	- `S5_DATA_BLOCK(seekptr)` - given a file offset (in terms of bytes), returns the block number that it is in
+## I/O Macros
+- These macros take in some input and give some output
+	- `S5_DATA_BLOCK(seekptr)` - given a file offset (in terms of bytes), returns the file block number (e.g. 1000 would give file block number 0)
 	- `S5_DATA_OFFSET(seekptr)` - given a file offset (in terms of bytes), returns the offset into the pointer's block (where in the block the data is)
-	- `S5_INODE_BLOCK(inum)` - given an inode number, tells the block that inode is stored in
+	- `S5_INODE_BLOCK(inum)` - given an inode number, returns the block that inode is stored in
+	- `S5_INODE_OFFSET(inum)` - given an inode number, returns the offset (in units of `s5_inode_t`) of that inode within the block returned by `S5_INODE_BLOCK`
 ## Value Macros
-S5_NIDRECT_BLOCKS 
-S5_NDIRECT_BLOCKS 
-S5_BLOCK_SIZE
-S5_NBLKS_PER_FNODE 
-S5_MAX_FILE_BLOCKS
-S5_INODE_OFFSET
-S5_TYPE_[DATA, DIR, CHR, BLK] 
-S5_NAME_LEN
-S5_DIRENTS_PER_BLOCK 
-S5_INODES_PER_BLOCK
+- These macros have some underlying value that doesn't require any input (like a constant)
+	- `S5_NIDRECT_BLOCKS` - number of blocks stored in the indirect block
+	- `S5_NDIRECT_BLOCKS` - the number of direct blocks that can be allocated for a file
+	- `S5_BLOCK_SIZE` - the size of a block on the disk (same size as a page!)
+	- `S5_NBLKS_PER_FNODE` - the number of block numbers per node in free block "link list" (see data blocks section on S5FS handout for more information)
+	- `S5_MAX_FILE_BLOCKS` - the maximum number blocks that can be allocated for a file (# of direct blocks + the extra block numbers given by the indirect block)
+	- `S5_TYPE_[DATA, DIR, CHR, BLK]` - S5 equivalents of `S_IFREG`, `S_IFDIR`, `S_IFCHR`, and `S_IFBLK` from VFS
+	- `S5_NAME_LEN`- S5 equivalent of `NAME_LEN` from VFS
+	- `S5_DIRENTS_PER_BLOCK` - the number of directory entries that can fit in a block
+	- `S5_INODES_PER_BLOCK` - the number of inodes per block
 # To-Dos and To-Donts
 ## What is completed for you?
 - File system mounting/unmounting
