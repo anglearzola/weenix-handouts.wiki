@@ -1,3 +1,8 @@
+# Resources
+- [VFS Handout](https://github.com/brown-cs1690/handout/wiki/Virtual-File-System)
+- [VFS Help Slides](https://docs.google.com/presentation/d/1hOJdN7ImrIMJ35EzE4e_GbhFzNrUPkboyseerJMFLX8/edit#slide=id.p1)
+- [Debugging Handout](https://github.com/brown-cs1690/handout/wiki/Debugging)
+- [Files and Memory Wiki](https://github.com/brown-cs1690/handout/wiki/Files-and-Memory-Wiki)
 ## What is Virtual File System (VFS)?
 - VFS is an interface (API) between high-level kernel and various possible filesystems (e.g. ramfs, s5fs, procfs, ext4, zfs, ntfs)
 	- You'll be using ramfs as your filesystem for VFS, but you'll be writing a filesystem during S5FS that will replace ramfs
