@@ -10,7 +10,11 @@ address space is stored in Virtual Memory. In Weenix, we manipulate the virtual 
 - When working on Procs, you might have noticed that Procs had fields p_brk, p_start_brk, and p_vmmap.
 	- p_brk and p_start_brk are how we represent the heap. p_start_brk denotes the address where the bottom of the heap is, and p_brk denotes the upper bound of the heap. We'll cover these two fields later.
 	- p_vmmap is the mapping of virtual memory associated with the processes' virtual address space. We'll cover this data structure in more depth right now.
-# Arbitrary Functions from Other Projects You Will Change
 ## Virtual Memory Map (vmmap_t) and Virtual Memory Areas (vmarea_t)
 - A vmmap_t is how we represent a process's virtual address space. It is essentially a list of vmarea_ts.
-- A vmarea_t is how we represent chunks of a process's virtual address space. For example, say we wanted to reserve a chunk of an address space for a process
+- A vmarea_t is how we represent chunks of a process's virtual address space. For example, say we wanted to reserve a chunk of an address space for a file. We would use a vmarea_t to tell the process that this chunk of the address space is occupied.
+- A vmarea_t has the following fields:
+	- p_brk and p_start_brk are how we represent the heap. p_start_brk denotes the address where the bottom of the heap is, and p_brk denotes the upper bound of the heap. We'll cover these two fields later.
+	- p_vmmap is the mapping of virtual memory associated with the processes' virtual address space. We'll cover this data structure in 
+# Arbitrary Functions from Other Projects You Will Change
+
