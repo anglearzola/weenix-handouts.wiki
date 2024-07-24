@@ -5,6 +5,10 @@ address space is stored in Virtual Memory. In Weenix, we manipulate the virtual 
 - You will not have to implement page tables or the creation of executables. These are handled in elf.c and pagetable.c. However, it is likely that you will end up GDBing through these files at some point, so we recommend taking a look at these files.
 
 # Data Structures
+## Memory Objects (mobj_t)
+- When working on S5FS, did you notice these data structures called mobj_t? Well, in VM, you'll become a lot more familiar with what Memory Objects are and how they interact with Weenix.
+- A Memory Object can be one of four types: vnode (MOBJ_VNODE), shadow (MOBJ_SHADOW), anonymous (MOBJ_ANON), or file system (MOBJ_FS).
+  - Recall from VFS that vnodes represent files 
 ## Processes (proc_t)
 - Remember Procs? Well, as mentioned in that handout, Processes and Virtual Memory are closely intertwined. Processes are each assigned a section of virtual memory where they store the stack, the heap, read/write data, and read-only code data. 
 - When working on Procs, you might have noticed that Procs had fields p_brk, p_start_brk, and p_vmmap.
@@ -14,9 +18,17 @@ address space is stored in Virtual Memory. In Weenix, we manipulate the virtual 
 - A vmmap_t is how we represent a process's virtual address space. It is essentially a list of vmarea_ts.
 - A vmarea_t is how we represent chunks of a process's virtual address space. For example, say we wanted to reserve a chunk of an address space for a file. We would use a vmarea_t to tell the process that this chunk of the address space is occupied.
 - A vmarea_t has the following fields:
-	- vma_start: This field is the page number at which a vmarea_t starts, _inclusive_.
-	- vma_end: This field is the page number at which a vmarea_t ends, _exclusive_.
-        - p_vmmap is the mapping of virtual memory associated with the processes' virtual address space. We'll cover this data structure in 
+  - vma_start: This field is the page number at which a vmarea_t starts, _inclusive_.
+  - vma_end: This field is the page number at which a vmarea_t ends, _exclusive_.
+  - vma_off: This field is the offset from the beginning of a mobj_t that a vmarea_t represents. We need this field because we don't want to mmap() whole files into processes' address spaces. Instead, we sometimes want to mmap in sections of a file, say pages 20-25. We need to keep track of this offset, which, in this case, would be 20 pages.
+  - vma_prot: This field represents the permissions that a process has with this vmarea_t: no access (PROT_NONE), read access (PROT_READ), write access (PROT_WRITE), and execution access (PROT_EXEC). See mman.h for more details.
+  - vma_flags: This field represents the type of mapping that this vmarea_t represents. If this vmarea_t is shared between multiple processes, then it would be marked as shared (MAP_SHARED). In contrast, if the vmarea_t is not shared with anyone, it would be marked as private (MAP_PRIVATE). Some other flags include MAP_ANON and MAP_FIXED, which indicate that the underlying mobj_t is an anonymous object and that the vmarea_t represents a fixed address, respectively. We'll cover what a fixed address is later in the handout!
+  - vma_vmmap: This field represents the vmmap_t that the current vmarea_t belongs to.
+  - vma_obj: This field represents the underlying mobj_t of the current vmarea_t. Recall that vmarea_t's are usually associated with objects in memory such as files and drivers.
+  - vma_plink: This field is just the link that this vmarea_t has on it's vmmap_t.
+## Threads (kthread_t)
+- Threads are related to virtual memory in that they store metadata such as the kernel stack and register state (particularly the instruction pointer, stack pointer, and frame pointer), which will be very important when you implement fork(). 
+## 
 
 # Arbitrary Functions from Other Projects You Will Change
 
