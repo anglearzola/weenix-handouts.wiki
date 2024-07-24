@@ -14,7 +14,7 @@ address space is stored in Virtual Memory. In Weenix, we manipulate the virtual 
 - A vmmap_t is how we represent a process's virtual address space. It is essentially a list of vmarea_ts.
 - A vmarea_t is how we represent chunks of a process's virtual address space. For example, say we wanted to reserve a chunk of an address space for a file. We would use a vmarea_t to tell the process that this chunk of the address space is occupied.
 - A vmarea_t has the following fields:
-	- vma_start: This field is the page number at which a vmarea_t starts, inclusive.
+	- vma_start: This field is the page number at which a vmarea_t starts, _inclusive_.
 	- vma_end: This field is the page number at which a vmarea_t ends, _exclusive_.
         - p_vmmap is the mapping of virtual memory associated with the processes' virtual address space. We'll cover this data structure in 
 
