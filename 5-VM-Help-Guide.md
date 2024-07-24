@@ -30,5 +30,12 @@ address space is stored in Virtual Memory. In Weenix, we manipulate the virtual 
 - Threads are related to virtual memory in that they store metadata such as the kernel stack and register state (particularly the instruction pointer, stack pointer, and frame pointer), which will be very important when you implement fork(). 
 ## 
 
-# Arbitrary Functions from Other Projects You Will Change
+# Functions from Other Projects You'll Need to Look At
+Make sure to implement/update these while you're working on VM!
+- zero_mmap (memdevs.c)
+- s5fs_mmap (s5fs.c)
+- proc_create (proc.c)
+- proc_cleanup (proc.c)
+- kthread_create (kthread.c)
+- kthread_clone (kthread.c)
 
