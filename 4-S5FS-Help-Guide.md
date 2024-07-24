@@ -1,3 +1,8 @@
+# Resources
+- [S5FS Handout](https://github.com/brown-cs1690/handout/wiki/System-V-File-System)
+- [S5FS Help Slides](https://docs.google.com/presentation/d/1nQlEbnszeCOKM-E1e6pWFi-nv_JTq93l8wCWWUumSB4/edit#slide=id.p1)
+- [Debugging Handout](https://github.com/brown-cs1690/handout/wiki/Debugging)
+- [Files and Memory Wiki](https://github.com/brown-cs1690/handout/wiki/Files-and-Memory-Wiki)
 # What is System V File System (S5FS)?
 - System V File System (S5FS) is a file system based on the original Unix file system. In this project, you will be providing a new file system implementation for the VFS interface. While we used RamFS in previous projects as your file system, during S5FS and VM you'll be using your implementation of S5FS as the file system
 - We want our file system to have permanent storage (such as residing on disk), to be quick, easy, and efficient to use. Changes made during VFS would not persist because we were storing files on RAM (volatile storage). Changes in S5FS will persist because we're storing files on the disk (nonvolatile storage)
