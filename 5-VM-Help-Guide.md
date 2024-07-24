@@ -16,7 +16,7 @@ address space is stored in Virtual Memory. In Weenix, we manipulate the virtual 
 - A vmarea_t has the following fields:
 	- vma_start: This field is the page at which a vmarea_t starts.
 	- p_vmmap is the mapping of virtual memory associated with the processes' virtual address space. We'll cover this data structure in 
-       - p_vmmap is the mapping of virtual memory associated with the processes' virtual address space. We'll cover this data structure in 
+- p_vmmap is the mapping of virtual memory associated with the processes' virtual address space. We'll cover this data structure in 
 
 # Arbitrary Functions from Other Projects You Will Change
 
