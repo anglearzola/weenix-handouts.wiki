@@ -34,7 +34,9 @@ address space is stored in Virtual Memory. In Weenix, we manipulate the virtual 
 ## Threads (kthread_t)
 - Threads are related to virtual memory in that they store metadata such as the kernel stack and register state (particularly the instruction pointer, stack pointer, and frame pointer), which will be very important when you implement fork(). 
 ## 
-
+# Important Functions
+## handle_pagefault
+## fork
 # Functions from Other Projects You'll Need to Look At
 Make sure to implement/update these while you're working on VM!
 - zero_mmap (memdevs.c)
