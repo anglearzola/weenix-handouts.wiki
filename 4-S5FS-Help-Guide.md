@@ -76,6 +76,7 @@ It will be helpful to refer to `s5fs.h`. It contains a variety of structs and ma
 	- Make sure the relevant debug printouts are on so you can see `s5fstest`'s full output
 	- You can comment out tests to make sure that individual tests/sections pass (and don't prevent Weenix from halting cleanly)
 		- If you're encountering refcount issues it would be very helpful to comment out each function in the test suite and uncomment them out slowly to see where the refcount issue occurs
+- Weenix should be able to halt cleanly after using `vfstest` and `s5fstest` (it would be good to test these commands multiple times in a row)
 - You should also make sure you're tetsing indirect blocks, sparse blocks, running out of inodes, data blocks, or file length, and that changes persist even after shutting down and rebooting
 	- Take advantage of the `hamlet` file that's provided to you. It will be helpful for testing
 	- It's important that you try testing different cases because your implementation can still contain bugs despite passing `s5fstest` and `vfstest`, which you may not catch until VM (true story)
