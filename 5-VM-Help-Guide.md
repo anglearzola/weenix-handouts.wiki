@@ -12,7 +12,6 @@
 - In VFS, memory objects essentially represented vnodes (files, directories, devices), but in VM you will see that they can represent even more
 	- A mobj can be one of four types: vnode (`MOBJ_VNODE`), shadow (`MOBJ_SHADOW`), anonymous (`MOBJ_ANON`), or file system (`MOBJ_FS`)
 - Remember that a mobj is a collection of pframes (stored in kernel memory) to represent something (such as a file that you're modifying, a process's stack, the file system, etc.)
-- 
 ## Processes (`proc_t`)
 - Remember Procs? Well, as mentioned in that handout, Processes and Virtual Memory are closely intertwined. Processes are each assigned a section of virtual memory where they store the stack, the heap, read/write data, and read-only code data
 - When working on Procs, you might have noticed that Procs had fields `p_brk`, `p_start_brk`, and `p_vmmap`.
