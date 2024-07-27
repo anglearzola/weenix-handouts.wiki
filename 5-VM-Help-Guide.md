@@ -51,16 +51,20 @@
 	- `MAP_PRIVATE` - `vmarea_t` is not shared with anyone
 	- `MAP_ANON` - the underlying `mobj_t` is an anonymous object
 	- `MAP_FIXED` - map the file at an address and remove/shrink any existing vmareas that would overlap
-- `ADDR_TO_PN(vaddr)`
-- `PN_TO_ADDR(pn)`
-- `PAGE_OFFSET(addr)`
-- `PAGE_ALIGN_UP(addr)`
-- `PAGE_ALIGN_DOWN(addr)`
-- `PAGE_ALIGNED(addr)`
-- `USER_MEM_LOW`
-- `USER_MEM_HIGH`
-- `DIR_HILO`
-- `DIR_LOHI`
+- Directions (used in `vmmap.c` and `mmap.c`) -- defined in `vmmap.h`
+	- `VMMAP_DIR_HILO` - search through a vmmap from high addresses to low addresses
+	- `VMMAP_DIR_LOHI` - search through a vmmap from low addresses to high addresses
+## General Macros
+- `ADDR_TO_PN(vaddr)` - takes in a virtual address and returns the virtual page number of the page containing it
+- `PN_TO_ADDR(pn)` - converts a virtual page number to the virtual address
+- `PAGE_OFFSET(addr)` - given the virtual address within a page, returns the page offset (relative to the starting address of the page)
+	- Similar to `S5_DATA_OFFSET` from S5FS -- probably helpful for reading/writing
+- `PAGE_ALIGN_UP(addr)` - given a virtual address of a page, returns the aligned address (an address like 4096 that's already aligned would not change)
+- `PAGE_ALIGN_DOWN(addr)` - given a virtual address of a page, returns the aligned down address
+- `PAGE_ALIGNED(addr)` - returns 1 if the virtual address is page aligned
+- `USER_MEM_LOW` - userland lowest address
+- `USER_MEM_HIGH` - userland highest address
+
 # System Calls
 # Access Checks
 # Pagefaults
