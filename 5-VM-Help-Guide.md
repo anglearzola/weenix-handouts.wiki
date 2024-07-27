@@ -1,3 +1,9 @@
+# Getting Started (1)
+- Normally, this is at the end of the help guides. However, it's at the start of this project to emphasize some important points
+	- First, this will be a challenging project. It will produce a lot of frustration and you will spend a lot of time debugging. However, you have a lot of resources at your disposal, such as TA hours, this handout, Edstem, and your fellow classmates!
+	- Second, this looks like an intimidating project but ***you can do it***! As long as you have the drive to finish this project, it'll get done
+	- Lastly, it's important to start early. However, even if you're unable to keep up with the Weenix deadlines, you can still get this project done. It will just require a faster pace
+- As always, make sure to read through all of the documentation and resources we provide you. Even if you're strapped for time, this is a marathon -- not a sprint
 # Resources
 - [VM Handout](https://github.com/brown-cs1690/handout/wiki/VM)
 - [VM Help Slides](https://docs.google.com/presentation/d/1lZe7ZiaGS-kZJWsZaRmWu08pJQX9qnszTFUXb6JaPmU/edit#slide=id.p1)
@@ -5,7 +11,7 @@
 - [Files and Memory Wiki](https://github.com/brown-cs1690/handout/wiki/Files-and-Memory-Wiki)
 # What is Virtual Memory (VM)?
 - Virtual Memory is where processes store the stack, heap, read/write data, and read-only code data. Anything stored in a process's virtual address space is stored in Virtual Memory. In Weenix, we manipulate the virtual address space by using a data structure called a Virtual Memory map (`vmmap_t`), and we use data structures called memory objects (`mobj_t`) to represent things stored in this address space such as files and drivers
-- In this project, you will be implementing a good chunk of Virtual Memory. This includes, but is not limited to, memory objects, shadow objects, the heap, pagefaults, and anonymous objects. Your kernel will be able to start managing user address spaces, run user-level code, and service system calls
+- In this project, some of the things you will be implementing include (but not limited to): memory objects, shadow objects, the heap, pagefaults, and anonymous objects. Your kernel will be able to start managing user address spaces, run user-level code, and service system calls
 - You will not have to implement page tables or the creation of executables. These are handled in `elf.c` and `pagetable.c`. However, it is likely that you will end up GDBing through these files at some point, so we recommend taking a look at these files
 # Data Structures
 ## Memory Objects (`mobj_t`)
@@ -13,28 +19,59 @@
 	- A mobj can be one of four types: vnode (`MOBJ_VNODE`), shadow (`MOBJ_SHADOW`), anonymous (`MOBJ_ANON`), or file system (`MOBJ_FS`)
 - Remember that a mobj is a collection of pframes (stored in kernel memory) to represent something (such as a file that you're modifying, a process's stack, the file system, etc.)
 ## Processes (`proc_t`)
-- Remember Procs? Well, as mentioned in that handout, Processes and Virtual Memory are closely intertwined. Processes are each assigned a section of virtual memory where they store the stack, the heap, read/write data, and read-only code data
-- When working on Procs, you might have noticed that Procs had fields `p_brk`, `p_start_brk`, and `p_vmmap`.
-	- `p_brk` and `p_start_brk` are how we represent the heap. `p_start_brk` denotes the address where the bottom of the heap is, and `p_brk` denotes the upper bound of the heap. We'll cover these two fields later.
-	- `p_vmmap` is the mapping of virtual memory associated with the processes' virtual address space. We'll cover this data structure in more depth right now.
-## Virtual Memory Map (`vmmap_t`) and Virtual Memory Areas (`vmarea_t`)
-- A `vmmap_t` is how we represent a process's virtual address space. It is essentially a list of `vmarea_t`s.
-- A `vmarea_t` is how we represent chunks of a process's virtual address space. For example, say we wanted to reserve a chunk of an address space for a file. We would use a `vmarea_t` to tell the process that this chunk of the address space is occupied.
-- A `vmarea_t` has the following fields:
-	- `vma_start`: This field is the page number at which a `vmarea_t` starts, _inclusive_.
-	- `vma_end`: This field is the page number at which a `vmarea_t` ends, _exclusive_.
-	- `vma_off`: This field is the offset from the beginning of a `mobj_t` that a `vmarea_t` represents. We need this field because we don't want to `mmap()` whole files into processes' address spaces. Instead, we sometimes want to `mmap()` in sections of a file, say pages 20-25. We need to keep track of this offset, which, in this case, would be 20 pages.
-	- `vma_prot`: This field represents the permissions that a process has with this `vmarea_t`: no access (`PROT_NONE`), read access (`PROT_READ`), write access (`PROT_WRITE`), and execution access (`PROT_EXEC`). See `mman.h` for more details.
-	- `vma_flags`: This field represents the type of mapping that this `vmarea_t` represents. If this `vmarea_t` is shared between multiple processes, then it would be marked as shared (`MAP_SHARED`). In contrast, if the `vmarea_t` is not shared with anyone, it would be marked as private (`MAP_PRIVATE`). Some other flags include `MAP_ANON` and `MAP_FIXED`, which indicate that the underlying `mobj_t` is an anonymous object and that the `vmarea_t` represents a fixed address, respectively. We'll cover what a fixed address is later in the handout!
-	- `vma_vmmap`: This field represents the `vmmap_t` that the current `vmarea_t` belongs to.
-	- `vma_obj`: This field represents the underlying `mobj_t` of the current `vmarea_t`. Recall that `vmarea_t`s are usually associated with objects in memory such as files and drivers.
-	- `vma_plink`: This field is just the link that this `vmarea_t` has on its `vmmap_t`.
+- Processes and Virtual Memory are closely intertwined. Processes are each assigned a section of virtual memory where they store their stack, heap, read/write data, and read-only code data
+- When working on Procs, you might have noticed that Procs had fields `p_brk`, `p_start_brk`, and `p_vmmap`
+	- `p_brk` and `p_start_brk` are how we represent the heap. `p_start_brk` denotes the address where the bottom of the heap is, and `p_brk` denotes the upper bound of the heap
+	- `p_vmmap` is the mapping of virtual memory associated with the processes' virtual address space
+## Virtual Memory Map (`vmmap_t`)
+- A `vmmap_t` is how we represent a process's virtual address space. It is essentially a list of `vmarea_t`s
+## Virtual Memory Areas (`vmarea_t`)
+- A `vmarea_t` is how we represent chunks of a process's virtual address space. For example, say we wanted to reserve a chunk of an address space for a file. We would use a `vmarea_t` to tell the process that this chunk of the address space is occupied
+- A `vmarea_t` has a range from `[vma_start, vma_end)` 
+	- A `vmarea_t` could be `[3,5)` -- pages 3 and 4 (doesn't include 5!). The next `vmarea_t` can then be `[5, 7)`
+	- Draw this out to get a better sense of what it looks like!
+- A `vmarea_t` also has the following fields:
+	- `vma_off` - the offset from the beginning of a `mobj_t` that a `vmarea_t` represents. We need this field so that we can `mmap()` sections of a file into processes' address spaces. For example, say pages 20-25 of the file. We need to keep track of this offset, which, in this case, would be 20 pages
+	- `vma_prot` - the permissions that a process has with this `vmarea_t`. For example, a process may have read and write access to a file mapped to this area, or only read access because the area represents a process's code segment. See the macros section below for specific permissions
+	- `vma_flags` - the type of mapping that this `vmarea_t` represents. See the macros section below for specific flags
+	- `vma_vmmap` - the `vmmap_t` that the `vmarea_t` belongs to
+	- `vma_obj` - the underlying `mobj_t` of the `vmarea_t` (each `vmarea_t` is "backed" by some type of mobj -- the data it's representing)
+	- `vma_plink` - the link that this `vmarea_t` has on its `vmmap_t`'s list
 ## Threads (`kthread_t`)
-- Threads are related to virtual memory in that they store metadata such as the kernel stack and register state (particularly the instruction pointer, stack pointer, and frame pointer), which will be very important when you implement `do_fork()`. 
+- Threads are related to virtual memory in that they store metadata such as the kernel stack and register state (particularly the instruction pointer, stack pointer, and frame pointer), which will be very important when you implement `do_fork()`
 # Macros
+## `vmarea_t` Macros
+- Permissions (`vma_prot`) -- defined in `mman.h`
+	- `PROT_NONE` - no access
+	- `PROT_READ` - read access
+	- `PROT_WRITE` - write access
+	- `PROT_EXEC` - execution access
+- Mapping flags (`vma_flags`) -- defined in `mman.h`
+	- `MAP_SHARED` - `vmarea_t` is shared between multiple processes
+	- `MAP_PRIVATE` - `vmarea_t` is not shared with anyone
+	- `MAP_ANON` - the underlying `mobj_t` is an anonymous object
+	- `MAP_FIXED` - map the file at an address and remove/shrink any existing vmareas that would overlap
+- `ADDR_TO_PN(vaddr)`
+- `PN_TO_ADDR(pn)`
+- `PAGE_OFFSET(addr)`
+- `PAGE_ALIGN_UP(addr)`
+- `PAGE_ALIGN_DOWN(addr)`
+- `PAGE_ALIGNED(addr)`
+- `USER_MEM_LOW`
+- `USER_MEM_HIGH`
+- `DIR_HILO`
+- `DIR_LOHI`
+# System Calls
+# Access Checks
+# Pagefaults
+
+# Fork
+# Shadow Objects
+
 # Important Functions
-## handle_pagefault
-## fork
+## `handle_pagefault()`
+## `do_fork()`
+
 # Functions from Other Projects You'll Need to Look At
 Make sure to implement/update these while you're working on VM!
 - `zero_mmap()` (`memdevs.c`)
@@ -44,8 +81,15 @@ Make sure to implement/update these while you're working on VM!
 - `kthread_create()` (`kthread.c`)
 - `kthread_clone()` (`kthread.c`)
 # To-Dos and To-Donts
+
 # Files you'll be using during this project
+## What is completed for you?
+- Page tables (and page table translation)
 # Testing
 # Debugging
 # FAQs
-# Getting Started
+# Getting Started (2)
+- Order of how to do things (probably good)
+	- Before userland (getting pagefault and vmmap stuff working) Plus testing the vmmap
+	- sbin init (entering userland)
+	- Once you've entered userland
