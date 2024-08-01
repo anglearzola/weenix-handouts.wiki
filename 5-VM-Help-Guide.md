@@ -68,29 +68,103 @@
 # System Calls
 # Access Checks
 # Pagefaults
-
 # Fork
 # Shadow Objects
+# Page Faults 
+# Fork
 
-# Important Functions
-## `handle_pagefault()`
-## `do_fork()`
-
-# Functions from Other Projects You'll Need to Look At
-Make sure to implement/update these while you're working on VM!
-- `zero_mmap()` (`memdevs.c`)
-- `s5fs_mmap()` (`s5fs.c`)
-- `proc_create()` (`proc.c`)
-- `proc_cleanup()` (`proc.c`)
-- `kthread_create()` (`kthread.c`)
-- `kthread_clone()` (`kthread.c`)
 # To-Dos and To-Donts
-
-# Files you'll be using during this project
 ## What is completed for you?
-- Page tables (and page table translation)
+- Pagetables (and pagetable translation)
+	- However, you *will* be using functions that manipulate pagetables. These functions add mappings to the pagetables and flush the TLB (pagetable cache) whenever pagetables are changed
+- Virtual memory mapping (the memory mapping for files and processes will be done for you but it will be using your code to do so -- you won't have to manually map out any virtual memory)
+- The majority of system calls (though there are some for you to fill in)
+- Execution of userland programs (you will be testing the programs in `user/usr`) -- if your code doesn't work though you won't be able to enter userland correctly!
+## What do you have to complete?
+- Operations on vmmaps/vmareas
+	- Use `vmtest.c` and the autograder tests to confirm that this works correctly
+- `mobj_t` operations for Anonymous Objects and Shadow Objects
+- System calls -- `do_mmap()`, `do_munmap()`, `do_brk()`, `do_fork()`, `sys_read()`, `sys_write()`, `sys_getdents()`
+- Access checks (checking if virtual address has certain permissions)
+- Handling a pagefault
+- Various loose-ends updating and completion (functions in a few different files)
+# Files you'll be using during this project
+You will be directly modifying the following files:
+- `access.c`
+	- Functions for checking permissions at a `vaddr` or range of `vaddr`s
+- `anon.c`
+	- Implement Anonymous Objects
+- `brk.c`
+	- Implement the brk syscall (`do_brk`), which modifies the heap's ending address
+- `fork.c`
+	- Implement the fork syscall (`do_fork()`)
+- `mmap.c`
+	- Implement the mmap syscall, which adds a mapping to a process's address space (vmmap) and munmap syscall (unmaps)
+- `pagefault.c`
+	- Handle a user pagefault by updating the pagetable with the vmmap
+- `shadow.c`
+	- Implement Shadow Objects
+- `vmmap.c`
+	- Functions dealing with vmmap and vmarea manipulation
+- `kthread.c`
+	- Update `kthread_create()` for VM (if necessary)
+	- Implement `kthread_clone()`
+- `proc.c`
+	- Update `proc_create()` for VM
+		- `p_pml4`, `p_vmmap` and `p_vmmap->vmm_proc`
+	- Update `proc_cleanup()` for VM
+		- Clean-up the `p_vmmap`
+- `s5fs.c`
+	- Implement `s5fs_mmap()`
+- `memdevs.c
+	- Implement `zero_mmap()`
+- `vnode_specials.c`
+	- Implement `chardev_file_mmap()`, `chardev_file_fill_pframe()`, `chardev_file_flush_pframe()`
+It will be helpful to refer to the following files:
+- `vmmap.h`
+	- Struct definitions for `vmmap_t` and `vmarea_t`
+- `syscall.h`
+	- Struct definitions for `read_args_t`, `write_args_t` and `getdents_args_t`
+- `exec.c`
+	- See how userland actually gets entered in code
+- `pagetable.c`
+	- See how pagetables are implemented
 # Testing
+There will be several stages of testing throughout this project. You can think of three checkpoints:
+- Getting vmmaps/vmareas working correctly
+- Trying to enter userland
+- Running the userland shell
+1. Getting vmmaps/vmareas working correctly
+	- A first good goal is to get your vmmap/vmarea code correct
+	- Use `vmtest.c` and the provided autograder tests to ensure this
+		- You can run the autograder tests locally in your `vmtest.c` file. You'd use it the same way you've done in previous projects with `kmain.c` modifications
+	- The autograder tests require that you have implemented the other parts of the project too -- not just your vmmap code, but this is a good place to start testing
+2. Trying to enter userland
+	- Now that your autograder tests are passing, you're probably trying to enter userland
+	- The next step here is to test `segfault` and `hello`
+	- In your `initproc_run()` you want to use `kernel_execve` to run `segfault` and `hello`. You can put the code below between the VFS initialization and the kshells being created
+	- Finally, to debug this you want to use GDB: `new-userland hello` or `new-userland segfault` depending on which one you're debugging
+		- Put a breakpoint on `do_exit()` -- if `segfault` is working correctly then the address causing the pagefault is `0x0` and the previous frame in the backtrace should be `handle_pagefault()`. If `hello` is working correctly then you should see "Hello, World!" being printed on your kshell
+```
+char *argv[2] = {"hello", NULL}; 
+char *envp[1] = {NULL}; 
+kernel_execve("/usr/bin/hello", argv, envp);
+
+char *argv[2] = {"segfault", NULL}; 
+char *envp[1] = {NULL}; 
+kernel_execve("/usr/bin/segfault", argv, envp);
+```
+3. If you've made it this far that means you've successfully entered userland! That means you're able to use `kernel_execve("/sbin/init", argvec, envvec)` and your user shell is open without any issues
+	- There are a series of tests that you can run in your user shell [which are on the VM handout](https://github.com/brown-cs1690/handout/wiki/VM#userland-tests)
+	- The commands `parallel` and `repeat` are helpful for testing purposes
+	- Try using different shells concurrently
+	- Ultimately, you should **be able to pass these tests with `DYNAMIC` enabled**
+		- Some S5FS tests will fail if `DYNAMIC` is disabled
+	- Come up with creative ways to break your OS
 # Debugging
+- As always, the [debugging handout](https://github.com/brown-cs1690/handout/wiki/Debugging)is super helpful for debugging techniques. It will be particularly helpful to look at debugging pagefaults and userland
+	- `new-userland <test>` will be something you refer to a lot
+- Use KASSERTs, GDB, and DBG print statements
 # FAQs
 # Getting Started (2)
 - Order of how to do things (probably good)
