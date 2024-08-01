@@ -116,7 +116,7 @@ You will be directly modifying the following files:
 		- Clean-up the `p_vmmap`
 - `s5fs.c`
 	- Implement `s5fs_mmap()`
-- `memdevs.c
+- `memdevs.c`
 	- Implement `zero_mmap()`
 - `vnode_specials.c`
 	- Implement `chardev_file_mmap()`, `chardev_file_fill_pframe()`, `chardev_file_flush_pframe()`
