@@ -66,7 +66,12 @@
 - `USER_MEM_HIGH` - userland highest address
 
 # System Calls
+## `read()`
+## `write()`
+## `getdents()`
 # Access Checks
+## `addr_perm()`
+## `range_perm()`
 # Pagefaults
 
 # Shadow Objects
@@ -77,7 +82,15 @@
 - do_fork() is a function call that duplicates the current process. We'll call the new process the _child_ process and the old process the _parent_ process.
 - What do we need to do in order to duplicate a process? Well, we need to create the child process, duplicate the kthreads from the parent process, and set up the stack, registers, and heap of the child process. Let's break it down section by section:
   - Creating the child process is relatively painless: what function creates a new process? Make sure to error check accordingly.
-  - Duplicating kthreads requires that you dive into the kthread.c file and fill out kthread_clone. 
+  - Duplicating kthreads requires that you dive into the `kthread.c` file and fill out kthread_clone. 
+  - We need to set up three registers: rax (return value), rip (instruction pointer), and rsp (stack pointer). 
+  - For rax, just set it to 0.
+  - For rip, remember that the instruction pointer points to the address of the current instruction we wish to execute. Check out the userland_entry function in `exec.c`
+  - For rsp, take a look at `fork_setup_stack` in `fork.c`. 
+  - The heap is defined by a processes `p_brk` and `p_start_brk`, and should be set up to be identical to the parent process.
+- Make sure to unmap the pagetable of the child process and flush its TLB. 
+- Finally, make the child process and corresponding thread runnable using `sched_make_runnable`, and return the pid of the child process.
+- Remember to error check all functions that can fail, and to cleanup in the case of failure.
 # Functions from Other Projects You'll Need to Look At
 Make sure to implement/update these while you're working on VM!
 - `zero_mmap()` (`memdevs.c`)
