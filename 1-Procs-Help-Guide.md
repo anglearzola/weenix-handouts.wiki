@@ -1,3 +1,4 @@
+### Theme Song: ...Ready For It?
 # Resources
 - [Getting Started with Weenix](https://github.com/brown-cs1690/handout/wiki/Getting-Started-with-Weenix)
 - [Procs Handout](https://github.com/brown-cs1690/handout/wiki/Processes-and-Threads)
