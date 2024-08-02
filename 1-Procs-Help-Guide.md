@@ -1,4 +1,4 @@
-### Theme Song: ...Ready For It?
+### Theme Song: ...Ready For It? - Taylor Swift
 # Resources
 - [Getting Started with Weenix](https://github.com/brown-cs1690/handout/wiki/Getting-Started-with-Weenix)
 - [Procs Handout](https://github.com/brown-cs1690/handout/wiki/Processes-and-Threads)
