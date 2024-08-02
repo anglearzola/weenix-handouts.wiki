@@ -109,6 +109,16 @@ Make sure to implement/update these while you're working on VM!
 # FAQs
 # Getting Started (2)
 - Order of how to do things (probably good)
-	- Before userland (getting pagefault and vmmap stuff working) Plus testing the vmmap
-	- sbin init (entering userland)
-	- Once you've entered userland
+  - Fill out and test `vmmap.c`. Make all mappings shared for now. 
+  - Implement the pagefault handler in `pagefault.c`
+  - Implement anonymous objects in `anon.c`
+  - Fill out the system calls in `syscall.c`
+  - Implement memory checks in `access.c` 
+  - At this point, try running segfault. If that works, run hello. We do not recommend moving on if hello does not work.
+  - Fill out `brk.c` and `mmap.c`
+  - Implement `fork.c` and shadow objects in `shadow.c`. Change the mapping permissions to private where applicable.
+  - Fill out the functions from other projects that VM relies on.
+  - Run through the userland tests. Once you are confident in your implementation of Weenix, set DYNAMIC = 1 in your Makefile.
+  - Repeat the steps until dynamic linking works.
+  - Congratulations! You've finished Weenix!
+  
