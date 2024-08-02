@@ -1,3 +1,4 @@
+### Theme Song: Fork - 2 Chainz
 # Getting Started (1)
 - Normally, this is at the end of the help guides. However, it's at the start of this project to emphasize some important points
 	- First, this will be a challenging project. It will produce a lot of frustration and you will spend a lot of time debugging. However, you have a lot of resources at your disposal, such as TA hours, this handout, Edstem, and your fellow classmates!
