@@ -79,8 +79,15 @@
 
 # Important Functions
 ## `handle_pagefault()`
+- `handle_pagefault` is a function call that, well, handles pagefaults. More specifically, a `handle_pagefault` is the protocol that occurs when a program tries to access an area of memory that is not currently located on the system RAM. It might be easier to think of `handle_pagefault` as a function that takes in a virtual address and associates it with a physical one.
+- `handle_pagefault` takes in an address as well as flags indicating the cause of the pagefault (see pagefault.h for explicit values).
+- So when `handle_pagefault` gets an address, it first checks to see if the address corresponds to a valid page. If it doesn't, then it segfaults.
+- `handle_pagefault` then checks to see if the page can be accessed in the manner specified by the flags.
+- After it's confirmed that the address corresponds to a valid page and has valid permissions, `handle_pagefault` then attempts to get a valid pageframe (`pframe_t`) corresponding to the address. Note that the address of this page is a physical address.
+- 
 ## `do_fork()`
-- do_fork() is a function call that duplicates the current process. We'll call the new process the _child_ process and the old process the _parent_ process.
+- `do_fork` is a function call that duplicates the current process. We'll call the new process the _child_ process and the old process the _parent_ process.
+- At a high level, `do_fork` might not seem that difficult, but there are lots of intricacies that happen when we clone a process. One of the key difficulties of `do_fork` lies in what happens to all of the `vmarea_t`s of our parent process. Should we copy them or use the ones that are associated with the parent process? Take a look at `kthread_clone` and `vmmap_clone`. 
 - What do we need to do in order to duplicate a process? Well, we need to create the child process, duplicate the kthreads from the parent process, and set up the stack, registers, and heap of the child process. Let's break it down section by section:
   - Creating the child process is relatively painless: what function creates a new process? Make sure to error check accordingly.
   - Duplicating kthreads requires that you dive into the `kthread.c` file and fill out kthread_clone. 
