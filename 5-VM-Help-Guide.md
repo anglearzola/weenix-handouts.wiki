@@ -213,7 +213,7 @@ These are FAQs compiled by an OS HTA and some questions from [Files and Memory W
 	- `ADDR_TO_PN` simply right shifts 12 bits. You will need to figure out what the starting page is, what the ending page is, and then how many pages are spanned
 - Considering the case where a vmmap is empty (has no vmareas yet), where should `vmmap_find_range()` return when given `VMMAP_DIR_HILO`? How do we determine the highest page number?
 	- `USER_MEM_HIGH` is a constant giving the highest user-space virtual address. So if nothing has been allocated yet, that's where allocations would start for the `VMMAP_DIR_HILO` case.
-- How does `MAP_FIXED` work (`do_mmap()` and `vmmap_map()`?
+- How does `MAP_FIXED` work (`do_mmap()` and `vmmap_map()`)?
 	- You start the mapping from the `lopage` if `MAP_FIXED` is set. Rather than looking for any free space that is large enough to put your mapping into, you would clear out an area starting at `lopage` for the mapping. Therefore, anything overlapping with that area should shrink or be removed
 - What does it mean for a file to be mapped in the address space?
 	- In order to do this, the user process will make a call to `mmap`, which is a system call. This will eventually propagate to call to `vmmap_map()`.
@@ -244,7 +244,7 @@ char* mapped_region = mmap(....some file....); // mapped some file starting from
     - Setting breakpoints on `do_brk()` and `do_mmap()` may also help
     - We would also recommend enabling `syscall` debugging statements in `debug.c`
 ## Fork
-- Why do we not set `new_thread->kt_ctx.c_rbp` in `do_fork`?
+- Why do we not set `new_thread->kt_ctx.c_rbp` in `do_fork()`?
 	- The new thread starts up in the first statement of `userland_entry()` and never returns from `userland_entry()`. Thus `rbp` will be established there, with no need to restore its previous value. The registers (from user mode) of the thread that called fork (they're referred to via the regs argument of `do_fork()`) are copied to the new thread's kernel stack (these registers include `rbp`) and restored just prior to entering user mode
 - Does a forked child process share the same file descriptors with its parent process?
 	- If process A opens file X, and forks to produce process B, and then A writes to file X, `f_pos` increases for B as well
