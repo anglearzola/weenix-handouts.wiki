@@ -142,7 +142,7 @@ You will be directly modifying the following files:
 		- Clean-up the `p_vmmap`
 - `s5fs.c`
 	- Implement `s5fs_mmap()`
-- `memdevs.c
+- `memdevs.c`
 	- Implement `zero_mmap()`
 - `vnode_specials.c`
 	- Implement `chardev_file_mmap()`, `chardev_file_fill_pframe()`, `chardev_file_flush_pframe()`
@@ -195,7 +195,7 @@ kernel_execve("/sbin/init", argvec, envvec)
 		- Some S5FS tests will fail if `DYNAMIC` is disabled
 	- Come up with creative ways to break your OS
 # Debugging
-- As always, the [debugging handout](https://github.com/brown-cs1690/handout/wiki/Debugging)is super helpful for debugging techniques. It will be particularly helpful to look at debugging pagefaults and userland
+- As always, the [debugging handout](https://github.com/brown-cs1690/handout/wiki/Debugging) is super helpful for debugging techniques. It will be particularly helpful to look at debugging pagefaults and userland
 	- `new-userland <test>` will be something you refer to a lot
 - Use KASSERTs, GDB, and DBG print statements
 # FAQs
