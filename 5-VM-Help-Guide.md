@@ -19,6 +19,7 @@
 - In VFS, memory objects essentially represented vnodes (files, directories, devices), but in VM you will see that they can represent even more
 	- A mobj can be one of four types: vnode (`MOBJ_VNODE`), shadow (`MOBJ_SHADOW`), anonymous (`MOBJ_ANON`), or file system (`MOBJ_FS`)
 - Remember that a mobj is a collection of pframes (stored in kernel memory) to represent something (such as a file that you're modifying, a process's stack, the file system, etc.)
+- **Important note: if you use `mobj_ref()`, make sure the `mobj_t` you're calling it on is *locked*. Otherwise, you will encounter some strange behavior (changing DBG flags will cause non-deterministic behavior)**
 ## Processes (`proc_t`)
 - Processes and Virtual Memory are closely intertwined. Processes are each assigned a section of virtual memory where they store their stack, heap, read/write data, and read-only code data
 - When working on Procs, you might have noticed that Procs had fields `p_brk`, `p_start_brk`, and `p_vmmap`
@@ -55,6 +56,10 @@
 - Directions (used in `vmmap.c` and `mmap.c`) -- defined in `vmmap.h`
 	- `VMMAP_DIR_HILO` - search through a vmmap from high addresses to low addresses
 	- `VMMAP_DIR_LOHI` - search through a vmmap from low addresses to high addresses
+## Pagefault Macros
+- The following macros will be important to refer to for `pagefault.c`  and are defined in `pagefault.h`:
+	- `FAULT_WRITE` - a write operation was attempted at `vaddr`
+	- `FAULT_EXEC` - an execute operation was attempted at `vaddr`
 ## General Macros
 - `ADDR_TO_PN(vaddr)` - takes in a virtual address and returns the virtual page number of the page containing it
 - `PN_TO_ADDR(pn)` - converts a virtual page number to the virtual address
@@ -65,40 +70,104 @@
 - `PAGE_ALIGNED(addr)` - returns 1 if the virtual address is page aligned
 - `USER_MEM_LOW` - userland lowest address
 - `USER_MEM_HIGH` - userland highest address
+# Vmmap
+The following are some of the functions you will be completing in `vmmap.c`:
+```c
+// Add a new vmarea_t to a vmmap_t
+void vmmap_insert(vmmap_t *map, vmarea_t *new_vma);
 
-# System Calls
-## `read()`
-## `write()`
-## `getdents()`
-# Access Checks
-## `addr_perm()`
-## `range_perm()`
+// Find the vmarea_t containing vfn (page number)
+vmarea_t *vmmap_lookup(vmmap_t *map, size_t vfn);
+
+// Find any contiguous range of available addresses (based on length npages). Remember to take advantage of the USER_MEM_HIGH and USER_MEM_LOW macros as well as the list iterator macros
+ssize_t vmmap_find_range(vmmap_t *map, size_t npages, int dir);
+
+// Copy a vmmap_t. Used in proc_create() for do_fork! When using mobj_ref() don't forget to lock the mobj that you're ref'ing!
+vmmap_t *vmmap_clone(vmmap_t *map);
+
+// Remove a range of virtual addresses or pages from a vmmap_t. This has lots of edge cases!
+long vmmap_remove(vmmap_t *map, size_t lopage, size_t npages);
+
+// Reads starting from a virtual memory address (in userland) into a buffer (in kernel space)
+long vmmap_read(vmmap_t *map, const void *vaddr, void *buf, size_t count);
+
+// Writes to a virtual memory address (in userland) from a buffer (in kernel space)
+long vmmap_write(vmmap_t *map, void *vaddr, const void *buf, size_t count);
+```
+A general recommendation for these functions is to draw it out. Visualizing it should make writing these functions easier to do
 # Pagefaults
-
-# Shadow Objects
-
-# Important Functions
+- There are macros related to this section and can be found in the "Macros" section of the handout
 ## `handle_pagefault()`
-- `handle_pagefault` is a function call that, well, handles pagefaults. More specifically, a `handle_pagefault` is the protocol that occurs when a program tries to access an area of memory that is not currently located on the system RAM. It might be easier to think of `handle_pagefault` as a function that takes in a virtual address and associates it with a physical one.
-- `handle_pagefault` takes in an address as well as flags indicating the cause of the pagefault (see pagefault.h for explicit values).
-- So when `handle_pagefault` gets an address, it first checks to see if the address corresponds to a valid page. If it doesn't, then it segfaults.
-- `handle_pagefault` then checks to see if the page can be accessed in the manner specified by the flags.
-- After it's confirmed that the address corresponds to a valid page and has valid permissions, `handle_pagefault` then attempts to get a valid pageframe (`pframe_t`) corresponding to the address. Note that the address of this page is a physical address.
-- 
+- `handle_pagefault()` is a function call that, well, handles pagefaults. More specifically, a `handle_pagefault()` is the protocol that occurs when a program tries to access an area of memory that is not currently located on the system RAM. It might be easier to think of `handle_pagefault()` as a function that takes in a virtual address and associates it with a physical one
+	- Another way to think about it is that the hardware cannot find a physical address mapping for a given virtual address (pagetable translation)
+		- For example, user process Chris tries to access virtual address `0x1234...` but that address isn't in his pagetable. This causes an interrupt that leads to `handle_pagefault()`. The job of this function is to add the mapping to Chris's pagetable (or explode if there's an error)
+- When `handle_pagefault()` gets an address, it first checks to see if the address corresponds to a valid page. If it doesn't, then it segfaults.
+- `handle_pagefault()` then checks to see if the page can be accessed in the manner specified by the flags
+	- If the address was being written to, but the process doesn't have write privilege at the address then there should be a segfault. To check for valid privileges, refer to the vmarea's permission flags, which are given in the "Macros" section in this handout
+- After it's confirmed that the address corresponds to a valid page and has valid permissions, `handle_pagefault()` then attempts to get a valid pageframe (`pframe_t`) corresponding to the address. Note that the address of this page is a physical address.
+- In order to understand why this is all necessary it's important to discuss the tradeoffs of storing mappings from virtual addresses to physical addresses in two different data structures (which Weenix does)
+	- Weenix stores these mappings in `vmmap_t` and in a set of page directories and pagetables -- the hardware only uses page directories and pagetables
+	- When mmap is used, the page directories/tables and `vmmap_t` become out of sync because we only update the `vmmap_t`
+	- The pagefault handler helps us bring the two data structures back in sync
+	- When you return from the pagefault handler, the hardware will attempt to access the memory again (which can lead to infinite loops if your handler is incorrect)
+	- Finally, make sure that the TLB cache gets flushed whenever you change the pagetables
+# Anonymous Objects
+- Represent memory regions that are not backed by anything
+- Used primarily for the stack and heap
+- These functions should be fairly straightforward -- `anon_fill_pframe()` should fill the frame with zeros
+# System Calls (1)
+- These system calls are `sys_write()`, `sys_read()`, and `sys_getdents()`. Take a look at the other system calls that are already written for you. It will give you an idea of what these functions may look like. These system calls will use the `do_x` functions that you wrote during VFS!
+- For `sys_read()` and `sys_write()` you will have to allocate a buffer using `page_alloc_n()` which takes in `npages`. You will have to figure out what `npages` should be based on the number of bytes
+- Use the `ERROR_OUT` and `ERROR_OUT_RET` macros when necessary. Also, if you run into an error don't forget to free the buffer you allocated for before you return
+- `sys_getdents()` is trickier than `sys_read()` and `sys_write()` but if you need help to see what this function is supposed to do, looking at `do_getdent()` will be helpful
+# Access Checks
+- These functions check that a virtual address range has certain permissions
+- It will be helpful to use `vmmap_lookup()` to get the specific vmarea corresponding to the `vaddr`. Don't forget that you have `addr_perm()` when you're writing `range_perm()`!
+# System Calls (2)
+- These system calls are `do_mmap()`, `do_munmap()`, `do_brk()`, and `do_fork()` (which will get its own section)
+	- `do_mmap()` is for inserting a new memory mapping. It's essentially the "front-end" for `vmmap_map()`. You'll do extensive error checking, then call `vmmap_map()`, which may call the underlying mobj's `vn_ops` for mmap
+		- Make sure you complete `s5fs_mmap()` and `zero_mmap()`, which may be called through `vmmap_map()`
+	- `do_munmap()` is for removing memory mappings. The "front-end" for `vmmap_remove()`
+	- `do_brk()` is for manipulating the program's heap boundary. This may involve using `vmmap_lookup()`, `vmmap_remove()`, and `vmmap_map()`
+# Fork
 ## `do_fork()`
-- `do_fork` is a function call that duplicates the current process. We'll call the new process the _child_ process and the old process the _parent_ process.
-- At a high level, `do_fork` might not seem that difficult, but there are lots of intricacies that happen when we clone a process. One of the key difficulties of `do_fork` lies in what happens to all of the `vmarea_t`s of our parent process. Should we copy them or use the ones that are associated with the parent process? Take a look at `kthread_clone` and `vmmap_clone`. 
-- What do we need to do in order to duplicate a process? Well, we need to create the child process, duplicate the kthreads from the parent process, and set up the stack, registers, and heap of the child process. Let's break it down section by section:
-  - Creating the child process is relatively painless: what function creates a new process? Make sure to error check accordingly.
-  - Duplicating kthreads requires that you dive into the `kthread.c` file and fill out kthread_clone. 
-  - We need to set up three registers: rax (return value), rip (instruction pointer), and rsp (stack pointer). 
-  - For rax, just set it to 0.
-  - For rip, remember that the instruction pointer points to the address of the current instruction we wish to execute. Check out the userland_entry function in `exec.c`
-  - For rsp, take a look at `fork_setup_stack` in `fork.c`. 
-  - The heap is defined by a processes `p_brk` and `p_start_brk`, and should be set up to be identical to the parent process.
+- `do_fork()` is a function call that duplicates the current process. We'll call the new process the _child_ process and the old process the _parent_ process.
+- At a high level, `do_fork()` might not seem that difficult, but there are lots of intricacies that happen when we clone a process. One of the key difficulties of `do_fork()` lies in what happens to all of the `vmarea_t`s of our parent process. Should we copy them or use the ones that are associated with the parent process? Take a look at `kthread_clone()` and `vmmap_clone()`. 
+- What do we need to do in order to duplicate a process? Well, we need to create the child process, duplicate the kthread from the parent process, and set up the stack, registers, and heap of the child process. Let's break it down section by section:
+- Creating the child process is relatively painless: what function creates a new process? Make sure to error check accordingly.
+	- Duplicating kthreads requires that you dive into the `kthread.c` file and fill out `kthread_clone()`
+		- Once you've cloned the kthread, don't forget about any other fields for this new kthread that may need to still be set
+	- We need to set up three registers: rax (return value), rip (instruction pointer), and rsp (stack pointer). 
+	- For rax, just set it to 0.
+	- For rip, remember that the instruction pointer points to the address of the current instruction we wish to execute. Check out the `userland_entry()` function in `exec.c`
+	- For rsp, take a look at `fork_setup_stack()` in `fork.c`
+	- Double check that you've set the rip, rsp, and pml4 for the kthread's `kt_ctx`
 - Make sure to unmap the pagetable of the child process and flush its TLB. 
-- Finally, make the child process and corresponding thread runnable using `sched_make_runnable`, and return the pid of the child process.
+- Finally, make the child process and corresponding thread runnable using `sched_make_runnable()`, and return the pid of the child process.
 - Remember to error check all functions that can fail, and to cleanup in the case of failure.
+# Shadow Objects
+- There's a special struct that you should be aware of -- `mobj_shadow_t`
+	- This helps us implement copy-on-write in Weenix. For more information, check out the "FAQs" section of this handout
+	- `mobj` - the memory object itself (containing the page frames that the process modifies)
+	- `shadowed` - the memory object that is being *shadowed* (can be of type shadow or not)
+		- Use this to traverse the shadow chain
+	- `bottom_mobj` - the reference to the memory object at the bottom of the shadow chain (*not of type shadow*)
+- Shadow objects are used primarily for **private mappings** and **`fork()`**
+	- Changes made to a particular page in a privately mapped region should not be visible to another process accessing that same region
+	- For example, the stack is **privately mapped**
+- `shadow_get_pframe()`
+	- Reads: traverse the shadow object chain and get the page from the first object that contains that page number
+		- Will get the page from the `bottom_mobj` if not found in any of the shadow objects in the chain
+	- Writes: use `mobj_default_get_pframe()` which trickles down to `shadow_fill_pframe()`
+		- Will initialize a pageframe in the “top level” shadow object before calling `shadow_fill_pframe()`
+- `shadow_fill_pframe()` 
+	- Fill the contents of a pframe by traversing the shadow object chain
+		- And then once found, the content of the page frame is copied into the specified page frame
+- `shadow_collapse()`
+	- Collapses the shadow chain. Basically, you'll traverse down the shadow chain using the `shadowed` field. If the part of the chain that you're at is no longer a `MOBJ_SHADOW` that means you've reached the underlying mobj, `bottom_mobj`
+	- If the refcount of the current node in the chain is at 1, you should "collapse it" which means you'll migrate the pframes upwards
+	- Let's imagine you have a pointer at A and a pointer at B. If B has a refcount of 1, then you should add B's pframes that A doesn't already have to A and then make the pointer to B change to a pointer to C. Therefore, instead of A->B->C, it's now A->C. That means you'll have to deal with reference counts. If you don't have to destroy B, your pointer to A changes to a pointer to B, and your pointer to C changes to a pointer to D (or whatever is being shadowed by C). It may be that C is the last part of the chain (thus it's the `bottom_mobj`)
+	- Locking and refcounts are going to be difficult to manage in this function, but as long as you understand it conceptually and draw it out, it shouldn't be too difficult!
 # To-Dos and To-Donts
 ## What is completed for you?
 - Pagetables (and pagetable translation)
@@ -213,7 +282,7 @@ These are FAQs compiled by an OS HTA and some questions from [Files and Memory W
 	- `ADDR_TO_PN` simply right shifts 12 bits. You will need to figure out what the starting page is, what the ending page is, and then how many pages are spanned
 - Considering the case where a vmmap is empty (has no vmareas yet), where should `vmmap_find_range()` return when given `VMMAP_DIR_HILO`? How do we determine the highest page number?
 	- `USER_MEM_HIGH` is a constant giving the highest user-space virtual address. So if nothing has been allocated yet, that's where allocations would start for the `VMMAP_DIR_HILO` case.
-- How does `MAP_FIXED` work (`do_mmap()` and `vmmap_map()`)?
+- How does `MAP_FIXED` work (`do_mmap()` and `vmmap_map()`?
 	- You start the mapping from the `lopage` if `MAP_FIXED` is set. Rather than looking for any free space that is large enough to put your mapping into, you would clear out an area starting at `lopage` for the mapping. Therefore, anything overlapping with that area should shrink or be removed
 - What does it mean for a file to be mapped in the address space?
 	- In order to do this, the user process will make a call to `mmap`, which is a system call. This will eventually propagate to call to `vmmap_map()`.
@@ -244,7 +313,7 @@ char* mapped_region = mmap(....some file....); // mapped some file starting from
     - Setting breakpoints on `do_brk()` and `do_mmap()` may also help
     - We would also recommend enabling `syscall` debugging statements in `debug.c`
 ## Fork
-- Why do we not set `new_thread->kt_ctx.c_rbp` in `do_fork()`?
+- Why do we not set `new_thread->kt_ctx.c_rbp` in `do_fork`?
 	- The new thread starts up in the first statement of `userland_entry()` and never returns from `userland_entry()`. Thus `rbp` will be established there, with no need to restore its previous value. The registers (from user mode) of the thread that called fork (they're referred to via the regs argument of `do_fork()`) are copied to the new thread's kernel stack (these registers include `rbp`) and restored just prior to entering user mode
 - Does a forked child process share the same file descriptors with its parent process?
 	- If process A opens file X, and forks to produce process B, and then A writes to file X, `f_pos` increases for B as well
@@ -259,7 +328,7 @@ char* mapped_region = mmap(....some file....); // mapped some file starting from
     - So in `shadow_create()`, you should use slab allocators to allocate `sizeof(mobj_shadow_t)` many bytes. Then, within that new `mobj_shadow_t`, the field named mobj is a new `mobj_t`, you want to be sure `mobj_init()` that
 - What is the difference between a `mobj_t` and `shadow_mobj_t`?
 	- `mobj_t` type is the same type you've worked with in VFS and S5FS - it's for any kind of memory object, and might represent data relevant to a file, a stack, a shadow object (for copy-on-write pages), or whatever else.
-    - A `mobj_shadow_t` has extra fields that are relevant only to shadow objects: the `shadowed` field and the `bottom_mobj` field, which are critical for implementing the functions in shadow.c. It would be a waste of space to include those fields for the `mobj_t` instances that are not shadow objects, so Weenix's solution is to use the `mobj_shadow_t` to provide those extra fields as needed.
+    - A `mobj_shadow_t` has extra fields that are relevant only to shadow objects: the `shadowed` field and the `bottom_mobj` field, which are critical for implementing the functions in `shadow.c`. It would be a waste of space to include those fields for the `mobj_t` instances that are not shadow objects, so Weenix's solution is to use the `mobj_shadow_t` to provide those extra fields as needed.
 ## Virtual Memory
 - How do the addresses that the memory objects use relate to userland addresses? Are the addresses that the kernel access virtual addresses? For instance, is `pf->pf_addr` a virtual or physical address?
 	- `pf_addr` is a virtual address. This is because the processor is unaware of whether the addresses that it's operating on are virtual or the actual physical address. Weenix uses a memory management unit (MMU) and has enabled paging, which means that all addresses that the processor accesses are translated behind the scenes using the TLB (and pagetables). As you might notice, we never get a page fault for addresses in the kernel, and this is because all kernel addresses are already mapped into the page tables initially (and have corresponding physical addresses in RAM).
@@ -305,4 +374,4 @@ char* mapped_region = mmap(....some file....); // mapped some file starting from
     - Try getting into userland (`sbin/init`). This is your next big hurdle
     - Once you've successfully entered userland, try the userland tests in your user shell. Once you are confident in your implementation of Weenix, set `DYNAMIC` = 1 in your Makefile and run the tests again. You want to make sure the tests work even with Dynamic on
     - If you've completed everything -- **congratulations! You've finished Weenix!**
-- You're in the last stretch before completing OS. It has been a long semester, but you can do it! Make sure you finish strong. We're here to support you. Good luck :)  
+- You're in the last stretch before completing OS. It has been a long semester, but you can do it! Make sure you finish strong. We're here to support you. Good luck :)
