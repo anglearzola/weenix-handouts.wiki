@@ -374,7 +374,7 @@ char* mapped_region = mmap(....some file....); // mapped some file starting from
     - Implement the pagefault handler in `pagefault.c`
     - Implement anonymous objects in `anon.c`
     - Fill out the system calls in `syscall.c`
-    - Implement memory checks in `access.c
+    - Implement memory checks in `access.c`
     - Test your implementation so far with the provided vmmap tests
     - At this point, try running `segfault`. If that works, run `hello`. We do not recommend moving on if `hello` does not work. 
     - Fill out `brk.c` and `mmap.c`
