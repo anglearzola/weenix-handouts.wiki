@@ -11,6 +11,12 @@
 - [Debugging Handout](https://github.com/brown-cs1690/handout/wiki/Debugging)
 - [Files and Memory Wiki](https://github.com/brown-cs1690/handout/wiki/Files-and-Memory-Wiki)
 # What is Virtual Memory (VM)?
+- Virtual Memory is a memory management technique that provides each process with its own "virtual" address space. Each virtual address points to somewhere in main memory where the data is stored.
+   - Pros
+      - Memory isolation: processes cannot access each other's memory
+      - Shared libraries: multiple processes can have virtual addresses pointing to shared code (e.g. printf), reducing memory usage
+      - Giant address spaces: virtual memory allows a process to address more memory than physically possible
+      - Less fragmentation: a process's data does not have to be contiguous in physical memory, allowing for more efficient usage of space
 - Virtual Memory is where processes store the stack, heap, read/write data, and read-only code data. Anything stored in a process's virtual address space is stored in Virtual Memory. In Weenix, we manipulate the virtual address space by using a data structure called a Virtual Memory map (`vmmap_t`), and we use data structures called memory objects (`mobj_t`) to represent things stored in this address space such as files and drivers
 - In this project, some of the things you will be implementing include (but not limited to): memory objects, shadow objects, the heap, pagefaults, and anonymous objects. Your kernel will be able to start managing user address spaces, run user-level code, and service system calls
 - You will not have to implement page tables or the creation of executables. These are handled in `elf.c` and `pagetable.c`. However, it is likely that you will end up GDBing through these files at some point, so we recommend taking a look at these files
